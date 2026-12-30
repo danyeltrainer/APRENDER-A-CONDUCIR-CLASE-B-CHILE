@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+
 <html lang="es-CL">
 <head>
     <meta charset="UTF-8">
@@ -143,6 +143,9 @@
                 <button data-tab-target="alarmas" class="nav-desktop-btn px-4 py-1.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900">
                     <i class="fa-solid fa-bell text-xs"></i> Alarmas
                 </button>
+                <button data-tab-target="manual" class="nav-desktop-btn px-4 py-1.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-book-open text-xs"></i> Manual
+                </button>
             </nav>
 
             <!-- Pills de estado (Racha + Cronómetro compacto) -->
@@ -237,10 +240,10 @@
                             <button id="btn-timer-primary" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold text-sm transition shadow-md shadow-blue-500/20 flex items-center gap-2">
                                 <i class="fa-solid fa-play"></i> Iniciar 10 min ahora
                             </button>
-                    <div class="flex items-center justify-between mb-3.5">
-                    <div>
-                        <h2 class="text-lg font-extrabold text-slate-900">Módulos oficiales Ruta B</h2>
-                        <p class="text-xs text-slate-500">+70 preguntas basadas en el Libro para la Conducción en Chile</p>
+                            <button id="btn-timer-reset" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition flex items-center gap-2" title="Reiniciar contador de hoy">
+                                <i class="fa-solid fa-rotate-left"></i> Reiniciar
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -555,7 +558,13 @@
                     <span class="text-xs font-medium text-slate-500">Precisión</span>
                     <strong id="kpi-accuracy" class="block text-2xl font-black text-emerald-600 mt-1">0%</strong>
                 </div>
-                <!-- Dominio por Módulo -->
+                <div class="bg-white rounded-2xl p-4 shadow-soft border border-slate-200/70">
+                    <span class="text-xs font-medium text-slate-500">Flashcards</span>
+                    <strong id="kpi-flashcards" class="block text-2xl font-black text-indigo-600 mt-1">0/12</strong>
+                </div>
+            </div>
+
+            <!-- Dominio por Módulo -->
             <div class="bg-white rounded-3xl p-6 shadow-card border border-slate-200/70 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h3 class="font-extrabold text-slate-900 text-base">Tu nivel actual y dominio por módulo</h3>
@@ -610,112 +619,198 @@
         </section>
 
         <!-- ===================================================== -->
-        <!-- PESTAÑA 5: ALARMAS & INSTALAR EN CELULAR              -->
+        <!-- PESTAÑA 5: ALARMAS E INSTALACIÓN EN CELULAR           -->
         <!-- ===================================================== -->
         <section id="tab-alarmas" class="hidden space-y-6">
             <div>
-                <h2 class="text-2xl font-black text-slate-900">Alarmas y Celular</h2>
-                <p class="text-xs sm:text-sm text-slate-500">Configura tus recordatorios y lleva la app en tu pantalla de inicio.</p>
+                <h2 class="text-2xl font-black text-slate-900">Alarmas e instalación</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Configura tus recordatorios y agrega Ruta B a la pantalla de inicio de tu celular.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Alarma Estudio Diario -->
+                <div class="bg-white rounded-3xl p-6 shadow-card border border-slate-200/70 space-y-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-stopwatch"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-extrabold text-slate-900 text-base">Estudio diario (10 min)</h3>
+                                <p class="text-xs text-slate-500">Lunes a domingo</p>
+                            </div>
+                        </div>
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="chk-alarm-daily" class="w-5 h-5 accent-blue-600 rounded" checked>
+                        </label>
+                    </div>
+                    <div class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200/80 rounded-2xl px-4 py-3">
+                        <span class="text-xs font-bold text-slate-600">Hora del recordatorio</span>
+                        <input type="time" id="input-alarm-daily" value="20:00" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-sm font-bold text-slate-800">
+                    </div>
+                    <button id="btn-download-daily-ics" class="w-full py-2.5 px-4 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-regular fa-calendar-plus"></i> Añadir alarma diaria al calendario (.ics)
+                    </button>
+                </div>
+
+                <!-- Alarma Miércoles Práctica de Manejo -->
+                <div class="bg-white rounded-3xl p-6 shadow-card border border-amber-200/80 space-y-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-car"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-extrabold text-slate-900 text-base">Práctica de manejo</h3>
+                                <p class="text-xs text-slate-500">Todos los miércoles</p>
+                            </div>
+                        </div>
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="chk-alarm-wed" class="w-5 h-5 accent-amber-500 rounded" checked>
+                        </label>
+                    </div>
+                    <div class="flex items-center justify-between gap-3 bg-amber-50/70 border border-amber-200/80 rounded-2xl px-4 py-3">
+                        <span class="text-xs font-bold text-amber-800">Hora tarde-noche</span>
+                        <input type="time" id="input-alarm-wed" value="19:30" class="bg-white border border-amber-300 rounded-xl px-3 py-1.5 text-sm font-bold text-slate-800">
+                    </div>
+                    <button id="btn-download-wed-ics-tab" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-sm">
+                        <i class="fa-regular fa-calendar-plus"></i> Añadir miércoles al calendario (.ics)
+                    </button>
+                </div>
             </div>
 
             <!-- Notificaciones y prueba de sonido -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-card border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="flex items-start gap-3.5">
-                    <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg shrink-0">
-                        <i class="fa-solid fa-bell"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Notificaciones del navegador</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Aviso visual + tono suave generado por Web Audio API cuando la app esté abierta.</p>
-                    </div>
+            <div class="bg-white rounded-3xl p-6 shadow-card border border-slate-200/70 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-extrabold text-slate-900 text-base">Notificaciones del navegador y sonido</h3>
+                    <p class="text-xs text-slate-500">Activa el permiso para recibir alertas cuando tengas la app abierta.</p>
                 </div>
-                <div class="flex flex-wrap gap-2">
-                    <button id="btn-request-notif" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition">
-                        Activar notificaciones
+                <div class="flex flex-wrap gap-2.5">
+                    <button id="btn-test-sound" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-volume-high text-blue-600"></i> Probar sonido
                     </button>
-                    <button id="btn-test-sound" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-volume-high"></i> Probar sonido
+                    <button id="btn-request-notif" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-bell"></i> Activar notificaciones
                     </button>
                 </div>
             </div>
 
-            <!-- Configuración de horas -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Alarma diaria -->
-                <div class="bg-white rounded-3xl p-6 shadow-card border border-slate-200/70 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-extrabold text-slate-900 flex items-center gap-2">
-                            <i class="fa-solid fa-stopwatch text-emerald-500"></i> Estudio diario (10 min)
-                        </h3>
-                        <label class="inline-flex items-center cursor-pointer">
-                            <input type="checkbox" id="chk-alarm-daily" class="sr-only peer">
-                            <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-emerald-500 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5 shadow-inner"></div>
-                        </label>
-                    </div>
-                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3">
-                        <span class="text-xs font-bold text-slate-600">Hora diaria</span>
-                        <input type="time" id="input-alarm-daily" value="20:00" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-500">
-                    </div>
-                    <button id="btn-download-daily-ics" class="w-full py-2.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs transition flex items-center justify-center gap-2">
-                        <i class="fa-regular fa-calendar-plus"></i> Descargar recordatorio diario (.ics)
-                    </button>
-                </div>
-
-                <!-- Alarma miércoles -->
-                <div class="bg-white rounded-3xl p-6 shadow-card border border-amber-200/80 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-extrabold text-slate-900 flex items-center gap-2">
-                            <i class="fa-solid fa-car text-amber-500"></i> Práctica miércoles
-                        </h3>
-                        <label class="inline-flex items-center cursor-pointer">
-                            <input type="checkbox" id="chk-alarm-wed" class="sr-only peer">
-                            <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-amber-500 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5 shadow-inner"></div>
-                        </label>
-                    </div>
-                    <div class="flex items-center justify-between bg-amber-50/60 border border-amber-200/70 rounded-2xl px-4 py-3">
-                        <span class="text-xs font-bold text-amber-800">Hora miércoles</span>
-                        <input type="time" id="input-alarm-wed" value="19:30" class="bg-white border border-amber-300 rounded-xl px-3 py-1.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-amber-500">
-                    </div>
-                    <button id="btn-download-wed-ics-tab" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition flex items-center justify-center gap-2 shadow-sm">
-                        <i class="fa-regular fa-calendar-plus"></i> Descargar recordatorio miércoles (.ics)
-                    </button>
-                </div>
-            </div>
-
-            <!-- Guía Instalar en mi Celular -->
+            <!-- Guía de instalación en celular -->
             <div class="bg-white rounded-3xl p-6 shadow-card border border-slate-200/70 space-y-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
-                        <i class="fa-solid fa-mobile-screen-button"></i>
+                <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-mobile-screen-button text-indigo-600"></i> Instalar Ruta B en tu celular
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-600">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                        <strong class="text-slate-900 block"><i class="fa-brands fa-android text-emerald-600 mr-1"></i> Android (Chrome)</strong>
+                        <p>Toca los tres puntos (<code>⋮</code>) arriba a la derecha y selecciona <strong>Instalar aplicación</strong> o <strong>Añadir a pantalla de inicio</strong>.</p>
                     </div>
-                    <div>
-                        <h3 class="font-extrabold text-slate-900 text-base">Instalar en mi celular</h3>
-                        <p class="text-xs text-slate-500">Úsala como app en tu pantalla de inicio sin pasar por tiendas.</p>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                        <strong class="text-slate-900 block"><i class="fa-brands fa-apple text-slate-800 mr-1"></i> iPhone (Safari)</strong>
+                        <p>Toca el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba) y elige <strong>Añadir a pantalla de inicio</strong>.</p>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- PESTAÑA 6: MANUAL, AUTOCUIDADO Y SERVICIOS            -->
+        <!-- ===================================================== -->
+        <section id="tab-manual" class="hidden space-y-6">
+            <div>
+                <h2 class="text-2xl font-black text-slate-900">Manual de uso y Autocuidado</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Todo lo que necesitas saber para aprovechar Ruta B gratis y guardar tu avance.</p>
+            </div>
+
+            <!-- Cómo usar la app -->
+            <div class="bg-white rounded-3xl p-6 shadow-card border border-slate-200/70 space-y-4">
+                <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-circle-play text-blue-600"></i> ¿Cómo funciona tu rutina en Ruta B?
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-600">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                        <strong class="text-slate-900 block">1. Hábito diario de 10 minutos</strong>
+                        <p>El cronómetro nunca parte solo. Pulsa <em>Iniciar 10 min ahora</em> cuando estés listo; al llegar a 10:00 sumas 1 día a tu racha semanal.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                        <strong class="text-slate-900 block">2. Niveles automáticos (1 al 3)</strong>
+                        <p>Al lograr <strong>80% o más de aciertos</strong> en un test de al menos 5 preguntas, subes automáticamente de Básico a Intermedio y Avanzado.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                        <strong class="text-slate-900 block">3. Simulacro y Repaso de errores</strong>
+                        <p>Cada ensayo de 35 preguntas se baraja distinto. Tus fallos quedan en <em>Mi Progreso</em> para reintentarlos en un clic.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                        <strong class="text-slate-900 block">4. Práctica los miércoles y Alarmas</strong>
+                        <p>Usa la bitácora de maniobras y descarga los recordatorios <code>.ics</code> en la pestaña <em>Alarmas</em> para tu calendario.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cómo se guarda tu progreso -->
+            <div class="bg-white rounded-3xl p-6 shadow-card border border-emerald-200/80 space-y-4">
+                <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-emerald-600"></i> ¿Cómo se guarda tu seguimiento y progreso?
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    No necesitas crear cuenta ni entregar tu correo. Todo tu avance (racha, minutos, nivel, flashcards y errores) se guarda automáticamente en la memoria local (<strong>localStorage</strong>) de tu propio dispositivo y navegador.
+                </p>
+                <ul class="list-disc list-inside text-xs sm:text-sm text-slate-600 space-y-1.5">
+                    <li><strong>Para que te recuerde siempre:</strong> usa el mismo navegador, evita el <em>modo incógnito</em> y no borres los datos del sitio.</li>
+                    <li><strong>Mejor opción en celular:</strong> instálala en tu pantalla de inicio desde la pestaña <em>Alarmas</em>.</li>
+                    <li><strong>Si cambias de celular:</strong> descarga un respaldo JSON abajo y súbelo en tu nuevo equipo.</li>
+                </ul>
+                <div class="flex flex-wrap gap-2.5 pt-2">
+                    <button id="btn-export-backup" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-download"></i> Descargar respaldo (.json)
+                    </button>
+                    <label class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-upload"></i> Restaurar respaldo
+                        <input type="file" id="input-import-backup" accept="application/json" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Autocuidado y Servicios de Daniel Henríquez -->
+            <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
+                <div class="space-y-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-amber-300 text-[11px] font-bold uppercase tracking-wider">
+                        <i class="fa-solid fa-heart"></i> Autocuidado &amp; Movimiento
+                    </span>
+                    <h3 class="text-xl sm:text-2xl font-black tracking-tight">Cuida tu cuerpo y tu mente, dentro y fuera del auto</h3>
+                    <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                        Conducir seguro también parte por tu bienestar: el autocuidado es personal y <strong>no basta con solo reducir la velocidad</strong>; requiere descansar bien, hidratarte, gestionar el estrés y mantener tu cuerpo fuerte y ágil con movimiento consciente.
+                    </p>
+                </div>
+
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
-                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-2">
-                        <h4 class="font-bold text-emerald-700 flex items-center gap-2">
-                            <i class="fa-brands fa-android text-lg"></i> Android (Google Chrome)
-                        </h4>
-                        <ol class="list-decimal list-inside space-y-1.5 text-slate-600">
-                            <li>Abre este archivo en <strong>Chrome</strong>.</li>
-                            <li>Toca los <strong>tres puntos (⋮)</strong> arriba a la derecha.</li>
-                            <li>Elige <strong>"Agregar a la pantalla principal"</strong> o <strong>"Instalar aplicación"</strong>.</li>
-                            <li>Confirma y tendrás el ícono en tu menú.</li>
-                        </ol>
+                    <div class="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2 flex flex-col justify-between">
+                        <div class="space-y-1.5">
+                            <h4 class="font-extrabold text-white">Experiencia Indómita · @dany.el.trainer</h4>
+                            <p class="text-slate-200">Entrenamiento personal y coaching de movimiento (calistenia, fuerza, movilidad y preparación física). Online y presencial en la zona sur de Santiago.</p>
+                        </div>
+                        <a href="https://danyeltrainer.github.io/ENTRENADOR-PERSONAL-DANYELTRAINER/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200 font-bold text-xs pt-1">
+                            Ir a Entrenador Personal <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
                     </div>
-                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-2">
-                        <h4 class="font-bold text-blue-700 flex items-center gap-2">
-                            <i class="fa-brands fa-apple text-lg"></i> iPhone / iPad (Safari)
-                        </h4>
-                        <ol class="list-decimal list-inside space-y-1.5 text-slate-600">
-                            <li>Abre este archivo en <strong>Safari</strong>.</li>
-                            <li>Toca el ícono <strong>Compartir</strong> (<i class="fa-solid fa-arrow-up-from-bracket"></i>).</li>
-                            <li>Desliza y selecciona <strong>"Agregar a inicio"</strong>.</li>
-                            <li>Toca <strong>"Agregar"</strong> arriba a la derecha.</li>
-                        </ol>
+                    <div class="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2 flex flex-col justify-between">
+                        <div class="space-y-1.5">
+                            <h4 class="font-extrabold text-white">Dilo Con Movimiento · @dilo.con_movimiento</h4>
+                            <p class="text-slate-200">Clases semanales y talleres de breaking, acrobacia de piso, lira aérea, mano a mano y manipulación de fuego en El Bosque.</p>
+                        </div>
+                        <a href="https://danyeltrainer.github.io/DILO-CON-MOVIMIENTO/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-amber-300 hover:text-amber-200 font-bold text-xs pt-1">
+                            Ir a Dilo Con Movimiento <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
                     </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <a href="https://danyeltrainer.github.io/ENTRENADOR-PERSONAL-DANYELTRAINER/" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs sm:text-sm transition shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-dumbbell"></i> Entrenamiento personal (Dany el Trainer)
+                    </a>
+                    <a href="https://danyeltrainer.github.io/DILO-CON-MOVIMIENTO/" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 font-bold text-xs sm:text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Clases y talleres (Dilo Con Movimiento)
+                    </a>
                 </div>
             </div>
         </section>
@@ -723,28 +818,51 @@
     </main>
 
     <!-- ========================================================= -->
+    <!-- PIE DE PÁGINA (CRÉDITOS)                                  -->
+    <!-- ========================================================= -->
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-2 pb-6 text-center text-xs text-slate-500 space-y-1.5">
+        <p>
+            App creada por <strong class="text-slate-700">Daniel Henríquez (Dany el Trainer)</strong> para yo mismo aprender y para que otres aprendan gratuitamente.
+        </p>
+        <p>
+            El autocuidado es personal y no basta con solo reducir la velocidad:
+            <a href="https://danyeltrainer.github.io/ENTRENADOR-PERSONAL-DANYELTRAINER/" target="_blank" rel="noopener noreferrer" class="font-bold text-blue-600 hover:underline">
+                Entrenamiento personal
+            </a>
+            ·
+            <a href="https://danyeltrainer.github.io/DILO-CON-MOVIMIENTO/" target="_blank" rel="noopener noreferrer" class="font-bold text-blue-600 hover:underline">
+                Clases Dilo Con Movimiento
+            </a>
+        </p>
+    </footer>
+
+    <!-- ========================================================= -->
     <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA (MÓVIL)                 -->
     <!-- ========================================================= -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 flex items-center justify-around">
-        <button data-tab-target="inicio" class="nav-mobile-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-blue-600">
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 py-1.5 flex items-center justify-around">
+        <button data-tab-target="inicio" class="nav-mobile-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-blue-600">
             <i class="fa-solid fa-house text-base"></i>
             <span class="text-[10px] font-bold">Inicio</span>
         </button>
-        <button data-tab-target="practicar" class="nav-mobile-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-400">
+        <button data-tab-target="practicar" class="nav-mobile-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-slate-400">
             <i class="fa-solid fa-list-check text-base"></i>
             <span class="text-[10px] font-bold">Practicar</span>
         </button>
-        <button data-tab-target="flashcards" class="nav-mobile-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-400">
+        <button data-tab-target="flashcards" class="nav-mobile-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-slate-400">
             <i class="fa-solid fa-layer-group text-base"></i>
             <span class="text-[10px] font-bold">Tarjetas</span>
         </button>
-        <button data-tab-target="progreso" class="nav-mobile-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-400">
+        <button data-tab-target="progreso" class="nav-mobile-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-slate-400">
             <i class="fa-solid fa-chart-simple text-base"></i>
             <span class="text-[10px] font-bold">Progreso</span>
         </button>
-        <button data-tab-target="alarmas" class="nav-mobile-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-400">
+        <button data-tab-target="alarmas" class="nav-mobile-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-slate-400">
             <i class="fa-solid fa-bell text-base"></i>
             <span class="text-[10px] font-bold">Alarmas</span>
+        </button>
+        <button data-tab-target="manual" class="nav-mobile-btn flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl text-slate-400">
+            <i class="fa-solid fa-book-open text-base"></i>
+            <span class="text-[10px] font-bold">Manual</span>
         </button>
     </nav>
 
@@ -1041,7 +1159,7 @@
             // ---------------------------------------------------------
             // NAVEGACIÓN ENTRE PESTAÑAS
             // ---------------------------------------------------------
-            const TABS = ["inicio", "practicar", "flashcards", "progreso", "alarmas"];
+            const TABS = ["inicio", "practicar", "flashcards", "progreso", "alarmas", "manual"];
 
             function switchTab(tabName) {
                 TABS.forEach(function (t) {
@@ -1349,6 +1467,21 @@
                 const fbTitle = document.getElementById("quiz-feedback-title");
                 const fbDesc = document.getElementById("quiz-feedback-desc");
 
+                if (isCorrect) {
+                    fbBox.className = "rounded-2xl p-4 border text-sm leading-relaxed bg-emerald-50 border-emerald-200 text-emerald-900";
+                    fbIcon.className = "fa-solid fa-circle-check text-lg mt-0.5 text-emerald-600";
+                    fbTitle.textContent = "¡Correcto!";
+                } else {
+                    fbBox.className = "rounded-2xl p-4 border text-sm leading-relaxed bg-rose-50 border-rose-200 text-rose-900";
+                    fbIcon.className = "fa-solid fa-circle-xmark text-lg mt-0.5 text-rose-600";
+                    fbTitle.textContent = "Incorrecto — Revisa la explicación";
+                }
+                fbDesc.textContent = q.explanation || "";
+                fbBox.classList.remove("hidden");
+                document.getElementById("btn-quiz-next").classList.remove("hidden");
+                document.getElementById("quiz-score-pill").textContent = "Aciertos: " + quizScore;
+            }
+
             document.querySelectorAll(".diff-mode-btn").forEach(function (btn) {
                 btn.addEventListener("click", function () {
                     currentDiffFilter = btn.dataset.diff;
@@ -1583,27 +1716,38 @@
             // ALARMAS & DESCARGA DE ARCHIVOS .ICS
             // ---------------------------------------------------------
             function syncAlarmsUI() {
-                document.getElementById("chk-alarm-daily").checked = Boolean(state.alarms.dailyEnabled);
-                document.getElementById("input-alarm-daily").value = state.alarms.dailyTime || "20:00";
-                document.getElementById("chk-alarm-wed").checked = Boolean(state.alarms.wedEnabled);
-                document.getElementById("input-alarm-wed").value = state.alarms.wedTime || "19:30";
+                const chkDaily = document.getElementById("chk-alarm-daily");
+                const inputDaily = document.getElementById("input-alarm-daily");
+                const chkWed = document.getElementById("chk-alarm-wed");
+                const inputWed = document.getElementById("input-alarm-wed");
+                if (chkDaily) chkDaily.checked = Boolean(state.alarms.dailyEnabled);
+                if (inputDaily) inputDaily.value = state.alarms.dailyTime || "20:00";
+                if (chkWed) chkWed.checked = Boolean(state.alarms.wedEnabled);
+                if (inputWed) inputWed.value = state.alarms.wedTime || "19:30";
             }
 
             function saveAlarmsFromUI() {
-                state.alarms.dailyEnabled = document.getElementById("chk-alarm-daily").checked;
-                state.alarms.dailyTime = document.getElementById("input-alarm-daily").value || "20:00";
-                state.alarms.wedEnabled = document.getElementById("chk-alarm-wed").checked;
-                state.alarms.wedTime = document.getElementById("input-alarm-wed").value || "19:30";
+                const chkDaily = document.getElementById("chk-alarm-daily");
+                const inputDaily = document.getElementById("input-alarm-daily");
+                const chkWed = document.getElementById("chk-alarm-wed");
+                const inputWed = document.getElementById("input-alarm-wed");
+                if (chkDaily) state.alarms.dailyEnabled = chkDaily.checked;
+                if (inputDaily) state.alarms.dailyTime = inputDaily.value || "20:00";
+                if (chkWed) state.alarms.wedEnabled = chkWed.checked;
+                if (inputWed) state.alarms.wedTime = inputWed.value || "19:30";
                 saveState();
                 showToast("Alarmas actualizadas.", "emerald");
             }
 
             ["chk-alarm-daily", "input-alarm-daily", "chk-alarm-wed", "input-alarm-wed"].forEach(function (id) {
-                document.getElementById(id).addEventListener("change", saveAlarmsFromUI);
+                const el = document.getElementById(id);
+                if (el) el.addEventListener("change", saveAlarmsFromUI);
             });
 
-            document.getElementById("btn-test-sound").addEventListener("click", playAlarmTone);
-            document.getElementById("btn-request-notif").addEventListener("click", function () {
+            const btnTestSound = document.getElementById("btn-test-sound");
+            if (btnTestSound) btnTestSound.addEventListener("click", playAlarmTone);
+            const btnRequestNotif = document.getElementById("btn-request-notif");
+            if (btnRequestNotif) btnRequestNotif.addEventListener("click", function () {
                 if (!("Notification" in window)) {
                     showToast("Tu navegador no soporta notificaciones.", "amber");
                     return;
@@ -1675,10 +1819,12 @@
                     true
                 );
             }
-
-            document.getElementById("btn-download-wed-ics-hero").addEventListener("click", triggerWedICS);
-            document.getElementById("btn-download-wed-ics-tab").addEventListener("click", triggerWedICS);
-            document.getElementById("btn-download-daily-ics").addEventListener("click", function () {
+            const btnWedIcsHero = document.getElementById("btn-download-wed-ics-hero");
+            if (btnWedIcsHero) btnWedIcsHero.addEventListener("click", triggerWedICS);
+            const btnWedIcsTab = document.getElementById("btn-download-wed-ics-tab");
+            if (btnWedIcsTab) btnWedIcsTab.addEventListener("click", triggerWedICS);
+            const btnDailyIcs = document.getElementById("btn-download-daily-ics");
+            if (btnDailyIcs) btnDailyIcs.addEventListener("click", function () {
                 downloadICS(
                     "ruta_b_estudio_diario_10min.ics",
                     "Ruta B · Estudio Diario Nexteo (10 min)",
@@ -1687,6 +1833,138 @@
                     state.alarms.dailyTime || "20:00",
                     false
                 );
+            });
+
+            // ---------------------------------------------------------
+            // EXPORTAR / IMPORTAR RESPALDO DE PROGRESO (JSON)
+            // ---------------------------------------------------------
+            document.getElementById("btn-export-backup").addEventListener("click", function () {
+                const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "respaldo_ruta_b_" + getDateStr() + ".json";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast("Respaldo descargado correctamente.", "emerald");
+            });
+
+            document.getElementById("input-import-backup").addEventListener("change", function (e) {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function () {
+                    try {
+                        const imported = JSON.parse(String(reader.result));
+                        state = Object.assign({}, state, imported);
+                        saveState();
+                        updateTimerUI();
+                        renderWeeklyStreak();
+                        renderDashboardModules();
+                        renderProgressTab();
+                        syncAlarmsUI();
+                        showToast("✅ Progreso restaurado con éxito.", "emerald");
+                    } catch (err) {
+                        showToast("El archivo no es un respaldo válido.", "rose");
+                    }
+                };
+                reader.readAsText(file);
+            });
+
+            // ---------------------------------------------------------
+            // RENDERIZADO DE RACHA SEMANAL Y MÓDULOS EN INICIO
+            // ---------------------------------------------------------
+            function renderWeeklyStreak() {
+                const grid = document.getElementById("weekly-streak-grid");
+                if (!grid) return;
+                const names = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+                const now = new Date();
+                const dayOfWeek = (now.getDay() + 6) % 7; // 0 = Lunes
+                const monday = new Date(now);
+                monday.setDate(now.getDate() - dayOfWeek);
+
+                grid.innerHTML = names.map(function (label, idx) {
+                    const d = new Date(monday);
+                    d.setDate(monday.getDate() + idx);
+                    const key = getDateStr(d);
+                    const sec = state.dailySeconds[key] || 0;
+                    const done = sec >= DAILY_GOAL_SEC;
+                    const isToday = idx === dayOfWeek;
+                    const isWed = idx === 2;
+                    return (
+                        '<div class="rounded-2xl p-2 sm:p-3 text-center border transition ' +
+                            (done ? 'bg-emerald-50 border-emerald-300' : isWed ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200') +
+                            (isToday ? ' ring-2 ring-blue-500 ring-offset-1' : '') + '">' +
+                            '<span class="block text-[10px] sm:text-xs font-bold ' + (isWed ? 'text-amber-700' : 'text-slate-500') + '">' + label + '</span>' +
+                            '<div class="my-1.5 text-base sm:text-lg">' +
+                                (done ? '<i class="fa-solid fa-circle-check text-emerald-500"></i>' : isWed ? '<i class="fa-solid fa-car text-amber-500"></i>' : '<i class="fa-regular fa-circle text-slate-300"></i>') +
+                            '</div>' +
+                            '<span class="block text-[10px] font-semibold text-slate-500">' + Math.floor(sec / 60) + 'm</span>' +
+                        '</div>'
+                    );
+                }).join("");
+            }
+
+            function renderDashboardModules() {
+                const container = document.getElementById("dashboard-modules-grid");
+                if (!container) return;
+                container.innerHTML = MODULES.map(function (mod) {
+                    const st = state.moduleStats[mod.id] || { c: 0, t: 0 };
+                    const pct = st.t > 0 ? Math.round((st.c / st.t) * 100) : 0;
+                    return (
+                        '<button data-open-mod="' + mod.id + '" class="dash-mod-btn bg-white hover:border-blue-300 border border-slate-200/80 rounded-3xl p-5 shadow-soft text-left transition flex items-start gap-4">' +
+                            '<div class="w-12 h-12 rounded-2xl ' + mod.colorBg + ' ' + mod.colorText + ' flex items-center justify-center text-xl shrink-0">' +
+                                '<i class="fa-solid ' + mod.icon + '"></i>' +
+                            '</div>' +
+                            '<div class="flex-1 space-y-2">' +
+                                '<div>' +
+                                    '<h3 class="font-extrabold text-slate-900 text-sm sm:text-base">' + mod.title + '</h3>' +
+                                    '<p class="text-xs text-slate-500">' + mod.subtitle + '</p>' +
+                                '</div>' +
+                                '<div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">' +
+                                    '<div class="h-full ' + mod.barColor + ' rounded-full" style="width: ' + pct + '%"></div>' +
+                                '</div>' +
+                                '<span class="text-[11px] font-bold text-slate-500">' + (st.t > 0 ? pct + '% dominio (' + st.c + '/' + st.t + ')' : 'Sin intentos aún') + '</span>' +
+                            '</div>' +
+                        '</button>'
+                    );
+                }).join("");
+
+                container.querySelectorAll(".dash-mod-btn").forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        startQuiz(Number(btn.dataset.openMod));
+                        switchTab("practicar");
+                    });
+                });
+
+                const errCount = document.getElementById("quick-errors-count");
+                if (errCount) errCount.textContent = String((state.wrongIds || []).length);
+            }
+
+            // Accesos rápidos del Inicio
+            document.getElementById("quick-simulacro-btn").addEventListener("click", function () {
+                startQuiz("simulacro");
+                switchTab("practicar");
+            });
+            document.getElementById("quick-flashcards-btn").addEventListener("click", function () {
+                switchTab("flashcards");
+            });
+            document.getElementById("quick-errors-btn").addEventListener("click", function () {
+                if ((state.wrongIds || []).length > 0) {
+                    startQuiz("errores");
+                    switchTab("practicar");
+                } else {
+                    showToast("¡No tienes errores pendientes por repasar!", "emerald");
+                }
+            });
+            document.getElementById("btn-open-wed-log").addEventListener("click", function () {
+                switchTab("progreso");
+                setTimeout(function () {
+                    const anchor = document.getElementById("wednesday-checklist-anchor");
+                    if (anchor) anchor.scrollIntoView({ behavior: "smooth" });
+                }, 100);
             });
 
             // ---------------------------------------------------------
