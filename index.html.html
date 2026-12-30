@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2563EB">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Ruta B">
+    <title>Ruta B · Nexteo Chile · Entrenamiento Diario</title>
+    <!-- Manifest PWA dinámico inline -->
+    <script>
+        (function () {
+            try {
+                const manifest = {
+                    name: "Ruta B · Nexteo Chile",
+                    short_name: "Ruta B",
+                    description: "Hábito diario de 10 minutos, simulacros Nexteo y práctica de los miércoles para aprobar Clase B en Chile.",
+                    start_url: "./",
+                    display: "standalone",
+                    background_color: "#F6F8FC",
+                    theme_color: "#2563EB",
+                    icons: [
+                        {
+                            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%232563EB'/%3E%3Ctext x='96' y='125' font-size='90' font-family='sans-serif' font-weight='900' fill='white' text-anchor='middle'%3ERB%3C/text%3E%3C/svg%3E",
+                            sizes: "192x192",
+                            type: "image/svg+xml"
+                        }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+                const link = document.createElement("link");
+                link.rel = "manifest";
+                link.href = URL.createObjectURL(blob);
+                document.head.appendChild(link);
+            } catch (e) {
+                console.warn("Manifest inline no pudo generarse:", e);
+            }
+        })();
+    </script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        appbg: '#F6F8FC',
+                        brand: '#2563EB',
+                        brandDark: '#1D4ED8',
+                        success: '#10B981',
+                        amberaccent: '#F59E0B',
+                    },
+                    boxShadow: {
+                        soft: '0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03)',
+                        card: '0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 16px rgba(15, 23, 42, 0.04)',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #F6F8FC;
+            color: #0F172A;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Animación anillo SVG de progreso diario */
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.5s ease-out;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        /* Giro 3D para Flashcards */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .card-inner {
+            transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        /* Ocultar scrollbar horizontal */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col pb-24 md:pb-8">
+
+    <!-- Contenedor de Notificaciones Toast -->
+    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ========================================================= -->
+    <!-- BARRA SUPERIOR DESKTOP & HEADER MÓVIL                     -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <!-- Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" data-tab-target="inicio">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/25">
+                    <i class="fa-solid fa-car-side text-lg"></i>
+                </div>
+                <div class="leading-tight">
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-extrabold text-slate-900 text-base sm:text-lg tracking-tight">Ruta B</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-100">Nexteo Chile</span>
+                    </div>
+                    <span class="text-[11px] font-medium text-slate-500 hidden sm:block">Hábito diario · 10 min</span>
+                </div>
+            </div>
+
+            <!-- Navegación Desktop -->
+            <nav class="hidden md:flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60">
+                <button data-tab-target="inicio" class="nav-desktop-btn px-4 py-1.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-blue-600 shadow-sm">
+                    <i class="fa-solid fa-house text-xs"></i> Inicio
+                </button>
+                <button data-tab-target="practicar" class="nav-desktop-btn px-4 py-1.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-list-check text-xs"></i> Practicar
+                </button>
+                <button data-tab-target="flashcards" class="nav-desktop-btn px-4 py-1.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-layer-group text-xs"></i> Flashcards
+                </button>
+                <button data-tab-target="progreso" class="nav-desktop-btn px-4 py-1.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-chart-simple text-xs"></i> Mi Progreso
+                </button>
+                <button data-tab-target="alarmas" class="nav-desktop-btn px-4 py-1.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-bell text-xs"></i> Alarmas
+                </button>
+            </nav>
+
+            <!-- Pills de estado (Racha + Cronómetro compacto) -->
+            <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 font-bold text-xs sm:text-sm" title="Racha de días consecutivos">
+                    <i class="fa-solid fa-fire text-amber-500"></i>
+                    <span id="header-streak">0</span>
+                </div>
+                <button id="header-timer-pill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition" title="Iniciar o pausar tus 10 minutos">
+                    <i id="header-timer-icon" class="fa-solid fa-play text-blue-600 text-[10px]"></i>
+                    <span id="header-timer-text" class="tabular-nums">00:00</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- CONTENIDO PRINCIPAL                                       -->
+    <!-- ========================================================= -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7">
+
+        <!-- ===================================================== -->
+        <!-- PESTAÑA 1: INICIO (DASHBOARD)                         -->
+        <!-- ===================================================== -->
+        <section id="tab-inicio" class="space-y-6">
+
+            <!-- Banner Inicial No Invasivo (pregunta si quiere empezar ahora) -->
+            <div id="welcome-prompt-banner" class="bg-gradient-to-r from-blue-600 via-blue-600 to-indigo-600 rounded-3xl p-4 sm:p-5 text-white shadow-lg shadow-blue-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0 text-xl">
+                        <i class="fa-solid fa-stopwatch"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-base sm:text-lg leading-snug">¿Empezamos tus 10 minutos de hoy?</h2>
+                        <p class="text-xs sm:text-sm text-blue-100">El cronómetro nunca inicia solo. Tú decides cuándo empezar a sumar a tu racha.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="btn-banner-start" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-white text-blue-700 hover:bg-blue-50 font-bold text-xs sm:text-sm transition shadow-sm">
+                        Empezar mis 10 min
+                    </button>
+                    <button id="btn-banner-explore" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm transition">
+                        Solo explorar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hero Principal: Anillo SVG de Meta Diaria + Controles + Miércoles -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Tarjeta Hero con Anillo de Progreso -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-card border border-slate-200/70 flex flex-col sm:flex-row items-center gap-6">
+                    <!-- Anillo Circular SVG -->
+                    <div class="relative w-40 h-40 shrink-0 flex items-center justify-center">
+                        <svg class="w-40 h-40" viewBox="0 0 120 120">
+                            <circle class="text-slate-100" stroke-width="10" stroke="currentColor" fill="transparent" r="52" cx="60" cy="60" />
+                            <circle id="hero-progress-ring" class="progress-ring__circle text-emerald-500" stroke-width="10" stroke-linecap="round" stroke="currentColor" fill="transparent" r="52" cx="60" cy="60" stroke-dasharray="326.72" stroke-dashoffset="326.72" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                            <span id="hero-time-display" class="text-2xl font-black text-slate-900 tabular-nums tracking-tight">00:00</span>
+                            <span class="text-[11px] font-semibold text-slate-400">de 10:00 min</span>
+                            <span id="hero-pct-badge" class="mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600">0% hoy</span>
+                        </div>
+                    </div>
+
+                    <!-- Texto y Botones del Cronómetro -->
+                    <div class="flex-1 text-center sm:text-left space-y-3 w-full">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                <p id="greeting-text" class="text-xs font-bold uppercase tracking-wider text-blue-600">¡Hola, futuro conductor!</p>
+                                <span id="hero-level-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                    <i class="fa-solid fa-signal mr-1"></i> Nivel 1 · Básico
+                                </span>
+                            </div>
+                            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">Meta diaria: 10 min</h1>
+                            <p id="hero-status-text" class="text-xs sm:text-sm text-slate-500 mt-1">
+                                Cronómetro en pausa. Pulsa <strong>Iniciar 10 min ahora</strong> cuando estés listo.
+                            </p>
+                        </div>
+
+                        <!-- Barra de avance hacia el siguiente nivel -->
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 text-left">
+                            <div class="flex items-center justify-between text-[11px] font-bold mb-1.5">
+                                <span class="text-slate-600" id="hero-level-progress-label">Progreso hacia Nivel 2 · Intermedio</span>
+                                <span class="text-indigo-600" id="hero-level-pct">Logra ≥80% en un test</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                                <div id="hero-level-bar" class="h-full bg-gradient-to-r from-indigo-500 to-blue-600 rounded-full transition-all duration-500" style="width: 33%"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap justify-center sm:justify-start gap-2.5 pt-1">
+                            <button id="btn-timer-primary" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold text-sm transition shadow-md shadow-blue-500/20 flex items-center gap-2">
+                                <i class="fa-solid fa-play"></i> Iniciar 10 min ahora
+                            </button>
+                    <div class="flex items-center justify-between mb-3.5">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">Módulos oficiales Ruta B</h2>
+                        <p class="text-xs text-slate-500">+70 preguntas basadas en el Libro para la Conducción en Chile</p>
+                    </div>
+                </div>
+
+                <!-- Tarjeta Práctica de Manejo · Miércoles 19:30 -->
+                <div class="lg:col-span-5 bg-gradient-to-br from-amber-50 to-orange-50/60 rounded-3xl p-6 shadow-card border border-amber-200/80 flex flex-col justify-between gap-4">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="wed-hero-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500 text-white text-[11px] font-bold uppercase tracking-wider shadow-sm">
+                                <i class="fa-solid fa-car"></i> Miércoles · 19:30 hrs
+                            </span>
+                            <span id="wed-days-label" class="text-xs font-bold text-amber-700"></span>
+                        </div>
+                        <h2 class="text-lg font-extrabold text-slate-900">Práctica de manejo</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Ejercicios reales en horario tarde-noche: luces, espejos, pendiente, estacionamiento paralelo y convivencia con ciclistas.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button id="btn-open-wed-log" class="flex-1 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm transition shadow-sm flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-clipboard-check"></i> Bitácora de maniobras
+                        </button>
+                        <button id="btn-download-wed-ics-hero" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-amber-100/60 text-amber-800 border border-amber-300 font-bold text-xs sm:text-sm transition flex items-center gap-1.5" title="Descargar recordatorio para tu calendario">
+                            <i class="fa-regular fa-calendar-plus"></i> .ics
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Racha Semanal (Lunes a Domingo) -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-card border border-slate-200/70">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-week text-blue-600"></i> Racha semanal
+                        </h2>
+                        <p class="text-xs text-slate-500">El miércoles está destacado como tu día de práctica al volante.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                            <i class="fa-solid fa-fire text-amber-500 mr-1"></i> <span id="weekly-streak-text">0</span> días seguidos
+                        </span>
+                    </div>
+                </div>
+                <div id="weekly-streak-grid" class="grid grid-cols-7 gap-2 sm:gap-3">
+                    <!-- Generado dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Accesos Rápidos -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <button id="quick-simulacro-btn" class="bg-white hover:border-blue-300 border border-slate-200/80 rounded-2xl p-4 shadow-soft text-left flex items-center gap-3.5 transition group">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center text-xl transition shrink-0">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-sm">Simulacro Oficial</h3>
+                        <p class="text-xs text-slate-500">35 preguntas · Doble puntaje</p>
+                    </div>
+                </button>
+
+                <button id="quick-flashcards-btn" class="bg-white hover:border-emerald-300 border border-slate-200/80 rounded-2xl p-4 shadow-soft text-left flex items-center gap-3.5 transition group">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white flex items-center justify-center text-xl transition shrink-0">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-sm">Flashcards 3D</h3>
+                        <p class="text-xs text-slate-500">Repaso rápido en 2 minutos</p>
+                    </div>
+                </button>
+
+                <button id="quick-errors-btn" class="bg-white hover:border-rose-300 border border-slate-200/80 rounded-2xl p-4 shadow-soft text-left flex items-center gap-3.5 transition group">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 group-hover:bg-rose-500 group-hover:text-white flex items-center justify-center text-xl transition shrink-0">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-sm">Repaso de errores</h3>
+                        <p class="text-xs text-slate-500"><span id="quick-errors-count">0</span> preguntas por reforzar</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Cuadrícula de los 4 Módulos Oficiales de Nexteo -->
+            <div>
+                <div class="flex items-center justify-between mb-3.5">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">Módulos oficiales Nexteo</h2>
+                        <p class="text-xs text-slate-500">Basados en el Libro para la Conducción en Chile</p>
+                    </div>
+                </div>
+                <div id="dashboard-modules-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Generado dinámicamente -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- PESTAÑA 2: PRACTICAR (TESTS & SIMULACRO)              -->
+        <!-- ===================================================== -->
+        <section id="tab-practicar" class="hidden space-y-5">
+            <!-- Selector de Modo / Módulo -->
+            <div class="bg-white rounded-3xl p-5 shadow-card border border-slate-200/70 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900">Practicar preguntas</h2>
+                        <p class="text-xs text-slate-500">Elige un módulo, dificultad o inicia el Ensayo Oficial (35 preg. aleatorias).</p>
+                    </div>
+                    <span id="practice-mode-badge" class="self-start sm:self-auto text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
+                        Módulo seleccionado
+                    </span>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-100">
+                    <span class="text-xs font-bold text-slate-500"><i class="fa-solid fa-layer-group mr-1 text-indigo-500"></i> Dificultad:</span>
+                    <div class="flex flex-wrap gap-1.5" id="difficulty-selector-pills">
+                        <button data-diff="auto" class="diff-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-indigo-600 text-white border-indigo-600">Auto (Mi nivel)</button>
+                        <button data-diff="basico" class="diff-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-white text-slate-600 border-slate-200 hover:border-indigo-300">Básico</button>
+                        <button data-diff="intermedio" class="diff-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-white text-slate-600 border-slate-200 hover:border-indigo-300">Intermedio</button>
+                        <button data-diff="avanzado" class="diff-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-white text-slate-600 border-slate-200 hover:border-indigo-300">Avanzado</button>
+                    </div>
+                </div>
+                <div id="practice-selector-pills" class="flex flex-wrap gap-2">
+                    <button data-quiz-mode="1" class="quiz-mode-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-blue-600 text-white border-blue-600">1. Novedades Nexteo</button>
+                    <button data-quiz-mode="2" class="quiz-mode-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-white text-slate-600 border-slate-200 hover:border-blue-300">2. Reglas y multas</button>
+                    <button data-quiz-mode="3" class="quiz-mode-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-white text-slate-600 border-slate-200 hover:border-blue-300">3. Mecánica y física</button>
+                    <button data-quiz-mode="4" class="quiz-mode-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-white text-slate-600 border-slate-200 hover:border-blue-300">4. Condiciones difíciles</button>
+                    <button data-quiz-mode="simulacro" class="quiz-mode-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100"><i class="fa-solid fa-star mr-1"></i> Simulacro (35)</button>
+                </div>
+            </div>
+
+            <!-- Tarjeta de Pregunta Activa -->
+            <div id="quiz-active-card" class="bg-white rounded-3xl p-5 sm:p-7 shadow-card border border-slate-200/70 space-y-6">
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                        <span id="quiz-counter-text">Pregunta 1 de 10</span>
+                        <div class="flex items-center gap-2">
+                            <span id="quiz-diff-pill" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold capitalize">Básico</span>
+                            <span id="quiz-double-pill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">
+                                <i class="fa-solid fa-star text-amber-500 mr-1"></i>Doble puntaje
+                            </span>
+                            <span id="quiz-score-pill" class="text-emerald-600 font-bold">Aciertos: 0</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="quiz-progress-fill" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 12%"></div>
+                    </div>
+                </div>
+
+                <h3 id="quiz-question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                    Cargando pregunta...
+                </h3>
+
+                <div id="quiz-options-container" class="space-y-3">
+                    <!-- Opciones dinámicas -->
+                </div>
+
+                <!-- Explicación Normativa -->
+                <div id="quiz-feedback-box" class="hidden rounded-2xl p-4 border text-sm leading-relaxed">
+                    <div class="flex items-start gap-3">
+                        <i id="quiz-feedback-icon" class="fa-solid fa-circle-info text-lg mt-0.5"></i>
+                        <div>
+                            <h4 id="quiz-feedback-title" class="font-bold mb-0.5">Explicación</h4>
+                            <p id="quiz-feedback-desc" class="text-slate-700"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <button id="btn-quiz-restart" class="text-xs font-semibold text-slate-500 hover:text-slate-800 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-right"></i> Reiniciar test
+                    </button>
+                    <button id="btn-quiz-next" class="hidden px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition shadow-md shadow-blue-500/20 flex items-center gap-2">
+                        Siguiente <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tarjeta de Resultado Final del Test -->
+            <div id="quiz-summary-card" class="hidden bg-white rounded-3xl p-7 shadow-card border border-slate-200/70 text-center space-y-5">
+                <div id="quiz-levelup-banner" class="hidden bg-gradient-to-r from-indigo-600 to-blue-600 text-white rounded-2xl p-4 shadow-lg shadow-indigo-500/20 text-center space-y-1">
+                    <div class="text-lg font-black"><i class="fa-solid fa-arrow-trend-up mr-1.5"></i> ¡Subiste de nivel!</div>
+                    <p id="quiz-levelup-text" class="text-xs sm:text-sm text-indigo-100 font-medium">Desbloqueaste preguntas más desafiantes.</p>
+                </div>
+                <div class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-3xl bg-emerald-50 text-emerald-500 border border-emerald-200">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <h3 id="quiz-summary-title" class="text-2xl font-black text-slate-900">¡Test completado!</h3>
+                    <p id="quiz-summary-subtitle" class="text-sm text-slate-500 mt-1">Tus respuestas ya se guardaron en Mi Progreso.</p>
+                </div>
+                <div class="inline-flex items-center gap-6 bg-slate-50 border border-slate-200 px-6 py-4 rounded-2xl">
+                    <div>
+                        <span class="block text-xs text-slate-500">Puntaje</span>
+                        <span id="quiz-summary-score" class="text-2xl font-black text-blue-600">0/0</span>
+                    </div>
+                    <div class="h-8 w-px bg-slate-200"></div>
+                    <div>
+                        <span class="block text-xs text-slate-500">Precisión</span>
+                        <span id="quiz-summary-pct" class="text-2xl font-black text-emerald-600">0%</span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap justify-center gap-3 pt-2">
+                    <button id="btn-summary-retry" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition">
+                        Repetir test
+                    </button>
+                    <button id="btn-summary-progress" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">
+                        Ver Mi Progreso
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- PESTAÑA 3: FLASHCARDS 3D                              -->
+        <!-- ===================================================== -->
+        <section id="tab-flashcards" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-5 shadow-card border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900">Flashcards 3D</h2>
+                    <p class="text-xs text-slate-500">Toca la tarjeta para girarla y memorizar conceptos clave.</p>
+                </div>
+                <div class="flex items-center gap-3 text-xs font-bold">
+                    <span class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <i class="fa-solid fa-check mr-1"></i> <span id="fc-mastered-badge">0</span> aprendidas
+                    </span>
+                    <span class="px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                        <i class="fa-solid fa-clock mr-1"></i> <span id="fc-review-badge">0</span> repasar
+                    </span>
+                </div>
+            </div>
+
+            <div class="max-w-xl mx-auto space-y-5">
+                <div class="flex justify-between text-xs font-semibold text-slate-500 px-1">
+                    <span id="fc-index-label">Tarjeta 1 de 12</span>
+                    <span id="fc-module-label" class="text-blue-600">Módulo 1</span>
+                </div>
+
+                <!-- Escena 3D -->
+                <div id="flashcard-click-area" class="perspective-1000 h-72 sm:h-80 w-full cursor-pointer select-none">
+                    <div id="flashcard-inner" class="card-inner relative w-full h-full transform-style-3d">
+                        <!-- Frente -->
+                        <div class="backface-hidden absolute inset-0 bg-white border-2 border-slate-200 hover:border-blue-400 rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-card">
+                            <div class="flex justify-between items-center text-xs">
+                                <span id="fc-front-tag" class="font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-600">Pregunta clave</span>
+                                <span class="text-slate-400 font-medium"><i class="fa-solid fa-rotate mr-1"></i> Toca para girar</span>
+                            </div>
+                            <h3 id="fc-front-text" class="text-xl sm:text-2xl font-extrabold text-slate-900 text-center leading-snug"></h3>
+                            <p id="fc-hint-text" class="text-xs text-center text-amber-700 bg-amber-50 border border-amber-100 px-3 py-1.5 rounded-xl"></p>
+                        </div>
+
+                        <!-- Reverso -->
+                        <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-xl">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="font-bold uppercase tracking-wider text-blue-100">Respuesta oficial</span>
+                                <span class="text-blue-200"><i class="fa-solid fa-rotate mr-1"></i> Toca para volver</span>
+                            </div>
+                            <p id="fc-back-text" class="text-base sm:text-xl font-semibold text-center leading-relaxed"></p>
+                            <span class="text-[11px] text-center text-blue-200">Libro para la Conducción en Chile</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones de Flashcards -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="btn-fc-review" class="py-3 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate"></i> Repasar después
+                    </button>
+                    <button id="btn-fc-master" class="py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm transition shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check"></i> Ya me la sé
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                    <button id="btn-fc-prev" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm transition">
+                        <i class="fa-solid fa-chevron-left mr-1"></i> Anterior
+                    </button>
+                    <button id="btn-fc-next" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs sm:text-sm transition">
+                        Siguiente <i class="fa-solid fa-chevron-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- PESTAÑA 4: MI PROGRESO & BITÁCORA MIÉRCOLES           -->
+        <!-- ===================================================== -->
+        <section id="tab-progreso" class="hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-900">Mi Progreso</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Tu avance se guarda automáticamente en este dispositivo.</p>
+                </div>
+                <button id="btn-reset-all-progress" class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold transition">
+                    <i class="fa-solid fa-trash-can mr-1"></i> Reiniciar datos
+                </button>
+            </div>
+
+            <!-- Tarjetas KPI -->
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                <div class="bg-white rounded-2xl p-4 shadow-soft border border-slate-200/70">
+                    <span class="text-xs font-medium text-slate-500">Hoy</span>
+                    <strong id="kpi-today-min" class="block text-2xl font-black text-slate-900 mt-1">0 min</strong>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-soft border border-slate-200/70">
+                    <span class="text-xs font-medium text-slate-500">Total estudiado</span>
+                    <strong id="kpi-total-min" class="block text-2xl font-black text-blue-600 mt-1">0 min</strong>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-soft border border-slate-200/70">
+                    <span class="text-xs font-medium text-slate-500">Racha</span>
+                    <strong id="kpi-streak" class="block text-2xl font-black text-amber-500 mt-1">0 días</strong>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-soft border border-slate-200/70">
+                    <span class="text-xs font-medium text-slate-500">Precisión</span>
+                    <strong id="kpi-accuracy" class="block text-2xl font-black text-emerald-600 mt-1">0%</strong>
+                </div>
+                <!-- Dominio por Módulo -->
+            <div class="bg-white rounded-3xl p-6 shadow-card border border-slate-200/70 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="font-extrabold text-slate-900 text-base">Tu nivel actual y dominio por módulo</h3>
+                    <span id="progress-level-pill" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Nivel 1 · Básico</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progress-level-bar" class="h-full bg-gradient-to-r from-indigo-500 to-blue-600 rounded-full transition-all duration-500" style="width: 33%"></div>
+                </div>
+                <div id="progress-modules-bars" class="space-y-4 pt-2">
+                    <!-- Generado por JS -->
+                </div>
+            </div>
+
+            <!-- Preguntas a reforzar -->
+            <div class="bg-white rounded-3xl p-6 shadow-card border border-slate-200/70 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-triangle-exclamation text-rose-500"></i> Preguntas a reforzar
+                        </h3>
+                        <p class="text-xs text-slate-500">Se guardan tus errores para que los reintentes en un clic.</p>
+                    </div>
+                    <button id="btn-retry-weak" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs sm:text-sm transition">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> Reintentar errores
+                    </button>
+                </div>
+                <div id="weak-questions-container" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Bitácora / Checklist Miércoles Práctica de Manejo -->
+            <div id="wednesday-checklist-anchor" class="bg-white rounded-3xl p-6 shadow-card border border-amber-200/80 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Todos los Miércoles · 19:30 hrs</span>
+                        <h3 class="font-extrabold text-slate-900 text-lg mt-1.5">Bitácora de maniobras prácticas</h3>
+                        <p class="text-xs text-slate-500">Marca los ejercicios completados en tu sesión al volante.</p>
+                    </div>
+                    <button id="btn-reset-wed-checklist" class="text-xs font-semibold text-slate-500 hover:text-amber-700 transition">
+                        Limpiar checklist
+                    </button>
+                </div>
+
+                <div id="wednesday-checklist-container" class="space-y-2.5"></div>
+
+                <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <span class="text-xs font-semibold text-slate-600">Sesiones completadas: <strong id="wed-completed-count" class="text-amber-600">0</strong></span>
+                    <button id="btn-complete-wed-session" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm transition shadow-sm">
+                        <i class="fa-solid fa-check mr-1"></i> Registrar práctica de miércoles
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- PESTAÑA 5: ALARMAS & INSTALAR EN CELULAR              -->
+        <!-- ===================================================== -->
+        <section id="tab-alarmas" class="hidden space-y-6">
+            <div>
+                <h2 class="text-2xl font-black text-slate-900">Alarmas y Celular</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Configura tus recordatorios y lleva la app en tu pantalla de inicio.</p>
+            </div>
+
+            <!-- Notificaciones y prueba de sonido -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-card border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">Notificaciones del navegador</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Aviso visual + tono suave generado por Web Audio API cuando la app esté abierta.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button id="btn-request-notif" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition">
+                        Activar notificaciones
+                    </button>
+                    <button id="btn-test-sound" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-volume-high"></i> Probar sonido
+                    </button>
+                </div>
+            </div>
+
+            <!-- Configuración de horas -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Alarma diaria -->
+                <div class="bg-white rounded-3xl p-6 shadow-card border border-slate-200/70 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-stopwatch text-emerald-500"></i> Estudio diario (10 min)
+                        </h3>
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="chk-alarm-daily" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-emerald-500 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5 shadow-inner"></div>
+                        </label>
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3">
+                        <span class="text-xs font-bold text-slate-600">Hora diaria</span>
+                        <input type="time" id="input-alarm-daily" value="20:00" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-500">
+                    </div>
+                    <button id="btn-download-daily-ics" class="w-full py-2.5 px-4 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs transition flex items-center justify-center gap-2">
+                        <i class="fa-regular fa-calendar-plus"></i> Descargar recordatorio diario (.ics)
+                    </button>
+                </div>
+
+                <!-- Alarma miércoles -->
+                <div class="bg-white rounded-3xl p-6 shadow-card border border-amber-200/80 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-car text-amber-500"></i> Práctica miércoles
+                        </h3>
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="chk-alarm-wed" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-200 rounded-full peer peer-checked:bg-amber-500 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5 shadow-inner"></div>
+                        </label>
+                    </div>
+                    <div class="flex items-center justify-between bg-amber-50/60 border border-amber-200/70 rounded-2xl px-4 py-3">
+                        <span class="text-xs font-bold text-amber-800">Hora miércoles</span>
+                        <input type="time" id="input-alarm-wed" value="19:30" class="bg-white border border-amber-300 rounded-xl px-3 py-1.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-amber-500">
+                    </div>
+                    <button id="btn-download-wed-ics-tab" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition flex items-center justify-center gap-2 shadow-sm">
+                        <i class="fa-regular fa-calendar-plus"></i> Descargar recordatorio miércoles (.ics)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Guía Instalar en mi Celular -->
+            <div class="bg-white rounded-3xl p-6 shadow-card border border-slate-200/70 space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-base">Instalar en mi celular</h3>
+                        <p class="text-xs text-slate-500">Úsala como app en tu pantalla de inicio sin pasar por tiendas.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-2">
+                        <h4 class="font-bold text-emerald-700 flex items-center gap-2">
+                            <i class="fa-brands fa-android text-lg"></i> Android (Google Chrome)
+                        </h4>
+                        <ol class="list-decimal list-inside space-y-1.5 text-slate-600">
+                            <li>Abre este archivo en <strong>Chrome</strong>.</li>
+                            <li>Toca los <strong>tres puntos (⋮)</strong> arriba a la derecha.</li>
+                            <li>Elige <strong>"Agregar a la pantalla principal"</strong> o <strong>"Instalar aplicación"</strong>.</li>
+                            <li>Confirma y tendrás el ícono en tu menú.</li>
+                        </ol>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-2">
+                        <h4 class="font-bold text-blue-700 flex items-center gap-2">
+                            <i class="fa-brands fa-apple text-lg"></i> iPhone / iPad (Safari)
+                        </h4>
+                        <ol class="list-decimal list-inside space-y-1.5 text-slate-600">
+                            <li>Abre este archivo en <strong>Safari</strong>.</li>
+                            <li>Toca el ícono <strong>Compartir</strong> (<i class="fa-solid fa-arrow-up-from-bracket"></i>).</li>
+                            <li>Desliza y selecciona <strong>"Agregar a inicio"</strong>.</li>
+                            <li>Toca <strong>"Agregar"</strong> arriba a la derecha.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA (MÓVIL)                 -->
+    <!-- ========================================================= -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 flex items-center justify-around">
+        <button data-tab-target="inicio" class="nav-mobile-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-blue-600">
+            <i class="fa-solid fa-house text-base"></i>
+            <span class="text-[10px] font-bold">Inicio</span>
+        </button>
+        <button data-tab-target="practicar" class="nav-mobile-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-400">
+            <i class="fa-solid fa-list-check text-base"></i>
+            <span class="text-[10px] font-bold">Practicar</span>
+        </button>
+        <button data-tab-target="flashcards" class="nav-mobile-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-400">
+            <i class="fa-solid fa-layer-group text-base"></i>
+            <span class="text-[10px] font-bold">Tarjetas</span>
+        </button>
+        <button data-tab-target="progreso" class="nav-mobile-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-400">
+            <i class="fa-solid fa-chart-simple text-base"></i>
+            <span class="text-[10px] font-bold">Progreso</span>
+        </button>
+        <button data-tab-target="alarmas" class="nav-mobile-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-400">
+            <i class="fa-solid fa-bell text-base"></i>
+            <span class="text-[10px] font-bold">Alarmas</span>
+        </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT LIMPIO Y VERIFICADO (DOMContentLoaded)         -->
+    <!-- ========================================================= -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            "use strict";
+
+            // ---------------------------------------------------------
+            // DATOS: MÓDULOS, PREGUNTAS, FLASHCARDS Y MANIOBRAS
+            // ---------------------------------------------------------
+            const MODULES = [
+                {
+                    id: 1,
+                    title: "1. Novedades Nexteo",
+                    subtitle: "Electromovilidad, Convivencia Vial y Siniestros",
+                    icon: "fa-bolt",
+                    colorBg: "bg-emerald-50",
+                    colorText: "text-emerald-600",
+                    barColor: "bg-emerald-500"
+                },
+                {
+                    id: 2,
+                    title: "2. Reglas de la calle y multas",
+                    subtitle: "Velocidades, señales, alcohol y Ley No Chat",
+                    icon: "fa-traffic-light",
+                    colorBg: "bg-amber-50",
+                    colorText: "text-amber-600",
+                    barColor: "bg-amber-500"
+                },
+                {
+                    id: 3,
+                    title: "3. Mecánica, física y seguridad",
+                    subtitle: "Frenado, testigos del tablero y sillas infantiles",
+                    icon: "fa-gears",
+                    colorBg: "bg-blue-50",
+                    colorText: "text-blue-600",
+                    barColor: "bg-blue-600"
+                },
+                {
+                    id: 4,
+                    title: "4. Condiciones difíciles y eficiencia",
+                    subtitle: "Lluvia, niebla, noche, autopistas y ahorro",
+                    icon: "fa-cloud-rain",
+                    colorBg: "bg-indigo-50",
+                    colorText: "text-indigo-600",
+                    barColor: "bg-indigo-600"
+                }
+            ];
+
+            const QUESTIONS = [
+                // ---------------------------------------------------------
+                // MÓDULO 1: NOVEDADES, ELECTROMOVILIDAD, CONVIVENCIA Y PAS (20 preguntas)
+                // ---------------------------------------------------------
+                { id: "m1_01", module: 1, points: 1, difficulty: "basico", question: "Al adelantar a un ciclista en una vía urbana sin ciclovía, ¿cuál es la distancia lateral mínima exigida por la Ley de Convivencia Vial?", options: ["Al menos 1,5 metros de separación lateral.", "Al menos 0,5 metros reduciendo la velocidad.", "No existe distancia mínima si el ciclista va por la berma.", "Solo tocar la bocina antes de pasar junto a él."], correct: 0, explanation: "La Ley de Convivencia Vial exige mantener al menos 1,5 metros de distancia lateral al adelantar a un ciclo." },
+                { id: "m1_02", module: 1, points: 1, difficulty: "basico", question: "Te detienes en un semáforo en rojo con una 'zona de espera especial' demarcada antes del paso peatonal. ¿Cómo debes proceder?", options: ["Detenerte detrás de la línea de detención previa a esa zona.", "Detenerte sobre la zona demarcada para arrancar primero.", "Avanzar hasta el paso peatonal si no hay ciclistas.", "Estacionar allí si necesitas bajar un pasajero."], correct: 0, explanation: "Esa zona está reservada exclusivamente para que bicicletas y ciclos se posicionen delante de los autos." },
+                { id: "m1_03", module: 1, points: 1, difficulty: "basico", question: "Al conducir un auto 100% eléctrico en zona residencial, ¿qué característica exige mayor precaución con peatones?", options: ["La ausencia de ruido del motor a bajas velocidades.", "Que sus frenos tardan el doble en actuar que un auto a gasolina.", "Que la dirección se bloquea al virar despacio.", "Que no poseen luces de freno."], correct: 0, explanation: "Al ser muy silenciosos a baja velocidad, peatones y ciclistas pueden no percibir su acercamiento." },
+                { id: "m1_04", module: 1, points: 1, difficulty: "basico", question: "En un siniestro con un motociclista inconsciente en la calzada, aplicando el protocolo PAS (Proteger, Avisar, Socorrer), ¿qué debes hacer?", options: ["Proteger la zona, llamar a emergencias y acompañar sin quitarle el casco.", "Quitarle el casco de inmediato y darle agua.", "Moverlo rápidamente a la vereda antes de llamar.", "Sentarlo contra un poste para que despierte."], correct: 0, explanation: "Nunca se debe retirar el casco a un motociclista herido, ya que podría agravar una lesión cervical." },
+                { id: "m1_05", module: 1, points: 1, difficulty: "basico", question: "Si ocurre un siniestro solo con daños materiales menores, sin lesionados ni fallecidos, ¿cuál es tu obligación?", options: ["Detenerse, intercambiar datos y dejar constancia en la unidad policial más cercana.", "Dejar los autos inmóviles hasta que llegue un perito.", "Retirarse sin entregar datos si el daño es pequeño.", "Llamar exclusivamente a una ambulancia."], correct: 0, explanation: "Cuando no hay lesionados se debe despejar la vía tras intercambiar datos y dar cuenta a Carabineros." },
+                { id: "m1_06", module: 1, points: 1, difficulty: "basico", question: "¿Para qué sirven los cables recubiertos de color naranja brillante en vehículos eléctricos o híbridos?", options: ["Para alertar sobre el peligro de alta tensión y electrocución.", "Para indicar cables resistentes al frío extremo.", "Para conectarlos a enchufes domiciliarios comunes.", "Para identificar las tuberías del aire acondicionado."], correct: 0, explanation: "El color naranja es el estándar internacional para identificar cableado de alta tensión." },
+                { id: "m1_07", module: 1, points: 1, difficulty: "basico", question: "Al bajar de un auto estacionado junto a la acera, ¿en qué consiste la 'técnica holandesa'?", options: ["Abrir la puerta con la mano más alejada para girar el torso y mirar atrás.", "Abrir la puerta rápido en dos tiempos.", "Bajar siempre por la puerta del copiloto.", "Tocar la bocina antes de abrir la puerta."], correct: 0, explanation: "Girar el torso te obliga a mirar hacia atrás y evita golpear a ciclistas que se aproximen." },
+                { id: "m1_08", module: 1, points: 1, difficulty: "intermedio", question: "¿Qué efecto produce el frenado regenerativo en un vehículo eléctrico?", options: ["Desacelera el auto transformando energía cinética en electricidad para la batería.", "Desconecta el motor eléctrico en bajadas prolongadas.", "Aumenta la presión de los neumáticos automáticamente.", "Activa los frenos de mano en cada curva."], correct: 0, explanation: "El motor actúa como generador, reteniendo el vehículo y recuperando energía." },
+                { id: "m1_09", module: 1, points: 1, difficulty: "intermedio", question: "Según la Ley de Convivencia Vial, ¿en qué caso excepcional un ciclista puede circular por la acera (vereda)?", options: ["Cuando es menor de 14 años, adulto mayor o las condiciones de la calzada son peligrosas.", "Siempre que quiera avanzar más rápido que los autos.", "Cuando lleva audífonos puestos.", "Cuando llueve levemente en calles con ciclovía."], correct: 0, explanation: "La acera es excepcionalmente para menores de 14 años, adultos mayores, personas con discapacidad o con niños menores de 7 años." },
+                { id: "m1_10", module: 1, points: 1, difficulty: "intermedio", question: "Al conducir un vehículo eléctrico con 'One-Pedal Driving' (un solo pedal) en ciudad, ¿qué ocurre al levantar completamente el pie del acelerador?", options: ["Aplica una fuerte desaceleración regenerativa hasta detener el vehículo.", "Mantiene la velocidad constante con control crucero.", "Pasa automáticamente a punto muerto (neutro).", "Apaga el motor principal del vehículo."], correct: 0, explanation: "El sistema aplica retención regenerativa permitiendo frenar en tráfico urbano casi sin tocar el pedal de freno." },
+                { id: "m1_11", module: 1, points: 1, difficulty: "intermedio", question: "¿Cuál de los siguientes vehículos es considerado legalmente un 'ciclo' según la Ley de Convivencia Vial?", options: ["Un scooter eléctrico de hasta 0,25 kW de potencia y velocidad máxima de 25 km/h.", "Una motocicleta eléctrica de 60 km/h sin pedaleo.", "Un cuadriciclo motorizado de 45 km/h.", "Un ciclomotor a combustión de 50 cc."], correct: 0, explanation: "Los ciclos motorizados no pueden superar los 0,25 kW de potencia nominal ni los 25 km/h." },
+                { id: "m1_12", module: 1, points: 1, difficulty: "intermedio", question: "Te aproximas a una intersección para virar a la derecha y un ciclista continúa derecho por la ciclovía lateral. ¿Quién tiene preferencia?", options: ["El ciclista que continúa derecho por la ciclovía.", "El automóvil por tener mayor tamaño.", "El primero que toque la bocina.", "Ninguno, ambos deben retroceder."], correct: 0, explanation: "Al virar, siempre debes ceder el paso a peatones y a ciclistas que sigan en línea recta." },
+                { id: "m1_13", module: 1, points: 1, difficulty: "intermedio", question: "Al aplicar el paso 'Socorrer' del protocolo PAS frente a una hemorragia externa abundante en un brazo, ¿qué debes hacer?", options: ["Aplicar presión directa y firme sobre la herida con un paño limpio o gasa.", "Aplicar un torniquete apretado de inmediato en el hombro.", "Lavar la herida con alcohol y dejarla al aire.", "Darle aspirina para calmar el dolor."], correct: 0, explanation: "La presión directa y continua es la medida más efectiva y segura mientras llega personal médico." },
+                { id: "m1_14", module: 1, points: 1, difficulty: "intermedio", question: "¿Qué signo indica que debes colocar a una persona accidentada en Posición Lateral de Seguridad (PLS), sin sospecha de lesión espinal?", options: ["Está inconsciente pero respira con normalidad.", "Está consciente y con dolor en un pie.", "Presenta una fractura expuesta en la pierna.", "Tiene sospecha de lesión en la columna cervical."], correct: 0, explanation: "La PLS mantiene despejada la vía aérea y evita que la lengua la obstruya o aspire fluidos." },
+                { id: "m1_15", module: 1, points: 1, difficulty: "avanzado", question: "Conduces un auto 100% eléctrico con la batería al 98% e inicias el descenso de una cuesta prolongada. ¿Cómo responde el frenado regenerativo?", options: ["Su retención disminuye drásticamente o se desactiva, obligándote a usar más los frenos convencionales.", "Duplica su potencia para sobrecargar la batería.", "Bloquea las ruedas traseras para ahorrar pastillas.", "Se activa el aire acondicionado al máximo para gastar energía."], correct: 0, explanation: "Cuando la batería está casi llena no puede recibir más carga, limitando la frenada regenerativa." },
+                { id: "m1_16", module: 1, points: 1, difficulty: "avanzado", question: "Al recargar un vehículo eléctrico en un cargador rápido en carretera (corriente continua), ¿qué ocurre habitualmente sobre el 80% de carga?", options: ["La potencia de carga baja progresivamente para proteger y evitar sobrecalentamiento en la batería.", "La velocidad de carga se duplica hasta llegar al 100%.", "El cargador se desconecta y bloquea la puerta.", "La batería pierde un 10% de su vida útil."], correct: 0, explanation: "La curva de carga rápida reduce la potencia sobre el 80% para cuidar las celdas de iones de litio." },
+                { id: "m1_17", module: 1, points: 1, difficulty: "avanzado", question: "¿Cuál es la diferencia técnica principal entre un híbrido convencional (HEV) y un híbrido enchufable (PHEV)?", options: ["El PHEV tiene una batería mayor que se recarga en la red eléctrica permitiendo decenas de km 100% eléctricos.", "El HEV no tiene motor a combustión.", "El PHEV solo funciona con energía solar.", "No existe ninguna diferencia técnica entre ambos."], correct: 0, explanation: "Los PHEV se conectan a la red eléctrica y ofrecen mayor autonomía en modo eléctrico puro." },
+                { id: "m1_18", module: 1, points: 1, difficulty: "avanzado", question: "¿En qué situación un conductor de vehículo motorizado SÍ está autorizado a ingresar a una ciclovía demarcada en la calzada?", options: ["Únicamente para cruzarla al entrar o salir de un estacionamiento o propiedad privada, cediendo el paso.", "Para adelantar a un bus detenido en un paradero.", "Para estacionar durante menos de 5 minutos con luces de emergencia.", "En horas punta cuando hay mucha congestión."], correct: 0, explanation: "Solo se permite atravesarla para acceder a un recinto privado o estacionamiento, respetando la preferencia de los ciclos." },
+                { id: "m1_19", module: 1, points: 1, difficulty: "avanzado", question: "En un siniestro vial grave encuentras a una persona atrapada dentro de un auto volcado sin fuego ni fuga. ¿Por qué NO debes sacarla por tus medios?", options: ["Porque podrías provocar o agravar una lesión medular irreversible si hay fractura en la columna.", "Porque está prohibido ayudar antes de que llegue la grúa.", "Porque las puertas siempre se abren solas a los 10 minutos.", "Porque los airbags se vuelven a inflar automáticamente."], correct: 0, explanation: "Mover a un herido atrapado sin riesgo vital inminente (fuego/inundación) puede causar lesiones medulares permanentes." },
+                { id: "m1_20", module: 1, points: 1, difficulty: "avanzado", question: "Estás en un cruce con semáforo vehicular en verde para ti, pero el semáforo especial de ciclistas sigue en verde para ellos al cruzar tu trayectoria de viraje. ¿Qué haces?", options: ["Detenerte antes de cruzar la ciclovía y ceder el paso a todos los ciclistas.", "Avanzar tocando la bocina porque tienes luz verde.", "Acelerar para pasar antes que el próximo ciclista.", "Bajar la ventanilla y pedirles que paren."], correct: 0, explanation: "El semáforo ciclista habilita el paso de los ciclos; el vehículo que vira debe detenerse y cederles el paso." },
+
+                // ---------------------------------------------------------
+                // MÓDULO 2: REGLAS, VELOCIDADES, ALCOHOL Y MULTAS (18 preguntas)
+                // ---------------------------------------------------------
+                { id: "m2_01", module: 2, points: 2, difficulty: "basico", question: "¿Cuál es la velocidad máxima permitida para vehículos livianos en zonas urbanas en Chile (sin otra señalización)?", options: ["50 km/h.", "60 km/h.", "40 km/h.", "70 km/h."], correct: 0, explanation: "El límite urbano general en Chile es 50 km/h para reducir la gravedad de atropellos y siniestros." },
+                { id: "m2_02", module: 2, points: 2, difficulty: "basico", question: "¿Qué nivel de alcohol por litro de sangre configura 'estado de ebriedad' según la ley chilena?", options: ["0,8 gramos o más por litro de sangre.", "Entre 0,31 y 0,79 gramos por litro de sangre.", "Desde 0,1 gramos por litro de sangre.", "Más de 1,5 gramos por litro de sangre."], correct: 0, explanation: "De 0,31 a 0,79 g/l es bajo la influencia del alcohol; desde 0,8 g/l es estado de ebriedad." },
+                { id: "m2_03", module: 2, points: 1, difficulty: "basico", question: "Según la Ley No Chat, ¿está permitido manipular el celular mientras esperas la luz verde en un semáforo?", options: ["No, está prohibido incluso detenido en un semáforo o taco.", "Sí, siempre que el freno de mano esté puesto.", "Sí, para responder mensajes de texto breves.", "Sí, si lo sostienes con una sola mano."], correct: 0, explanation: "Manipular un dispositivo móvil detenido en luz roja o en congestión es una infracción gravísima." },
+                { id: "m2_04", module: 2, points: 1, difficulty: "basico", question: "En un cruce no regulado (sin semáforos ni señales), ¿quién tiene la preferencia de paso?", options: ["El vehículo que se acerca por tu derecha.", "El vehículo que va a mayor velocidad.", "El vehículo de mayor tamaño o peso.", "El que llega por la izquierda."], correct: 0, explanation: "La regla general en cruces no regulados otorga preferencia a quien se aproxima por la derecha." },
+                { id: "m2_05", module: 2, points: 1, difficulty: "basico", question: "¿Qué indica una línea longitudinal continua en el centro de la calzada?", options: ["Está prohibido traspasarla para adelantar o virar.", "Se puede adelantar si el auto de adelante va lento.", "Indica pista exclusiva de buses.", "Que la vía es de un solo sentido."], correct: 0, explanation: "La línea continua prohíbe su cruce en ambos sentidos por razones de visibilidad y seguridad." },
+                { id: "m2_06", module: 2, points: 1, difficulty: "basico", question: "¿A qué distancia mínima de una esquina y de un grifo está prohibido estacionar?", options: ["A menos de 10 m de una esquina y 5 m de un grifo.", "A menos de 3 m de una esquina y 1 m de un grifo.", "A menos de 20 m de una esquina y 10 m de un grifo.", "A menos de 5 m de una esquina y 2 m de un grifo."], correct: 0, explanation: "La Ley de Tránsito prohíbe estacionar a menos de 10 metros de una esquina y 5 metros de un grifo." },
+                { id: "m2_07", module: 2, points: 1, difficulty: "basico", question: "Ante una señal PARE, ¿qué debes hacer legalmente?", options: ["Detener completamente la marcha (0 km/h) antes de la línea de detención.", "Reducir la velocidad a 10 km/h si no se ven autos.", "Detenerse solo si viene un bus o camión.", "Tocar la bocina y avanzar con cuidado."], correct: 0, explanation: "La señal PARE exige detención total de las ruedas, haya o no tránsito." },
+                { id: "m2_08", module: 2, points: 2, difficulty: "intermedio", question: "¿Cuál es el límite máximo de velocidad en carretera rural de una pista por sentido para autos?", options: ["100 km/h.", "120 km/h.", "90 km/h.", "80 km/h."], correct: 0, explanation: "En vías rurales de 1 pista por sentido el máximo es 100 km/h; con 2 o más pistas por sentido es 120 km/h." },
+                { id: "m2_09", module: 2, points: 2, difficulty: "intermedio", question: "¿Cuál es el límite de velocidad en zonas de escuela durante el horario de entrada o salida de clases?", options: ["30 km/h.", "50 km/h.", "40 km/h.", "20 km/h."], correct: 0, explanation: "En zonas de escuela durante horario escolar la velocidad máxima permitida es 30 km/h." },
+                { id: "m2_10", module: 2, points: 2, difficulty: "intermedio", question: "Según la Ley Tolerancia Cero, ¿qué rango de alcohol en la sangre se considera 'bajo la influencia del alcohol'?", options: ["Más de 0,3 y menos de 0,8 gramos por litro de sangre.", "Entre 0,8 y 1,2 gramos por litro de sangre.", "Entre 0,0 y 0,29 gramos por litro de sangre.", "Más de 1,5 gramos por litro de sangre."], correct: 0, explanation: "Entre 0,31 y 0,79 g/l se tipifica como conducción bajo la influencia del alcohol." },
+                { id: "m2_11", module: 2, points: 1, difficulty: "intermedio", question: "¿Cuándo está permitido virar en U en una vía urbana?", options: ["Solo donde no exista señalización prohibitiva ni línea continua, y nunca en cruces peatonales o puentes.", "En cualquier intersección con semáforo en verde.", "En medio de una cuadra con doble línea amarilla.", "Siempre que enciendas las luces de emergencia."], correct: 0, explanation: "El viraje en U está prohibido en pasos peatonales, intersecciones reguladas, curvas, cuestas, túneles y puentes." },
+                { id: "m2_12", module: 2, points: 1, difficulty: "intermedio", question: "En una rotonda (sin otra señalización), ¿quién tiene la preferencia de paso?", options: ["Los vehículos que ya están circulando dentro de la rotonda.", "Los vehículos que recién están ingresando por la derecha.", "El vehículo que va más rápido.", "Solo los vehículos de transporte público."], correct: 0, explanation: "Quien circula dentro de una rotonda tiene preferencia sobre quienes desean ingresar a ella." },
+                { id: "m2_13", module: 2, points: 1, difficulty: "intermedio", question: "Si te aproximas a un paso cebra y un vehículo en la pista contigua se ha detenido antes del cruce, ¿qué debes hacer?", options: ["Detenerte antes del paso peatonal, ya que podría haber un peatón cruzando fuera de tu vista.", "Adelantarlo con precaución a 40 km/h.", "Tocar la bocina para que avance.", "Cambiar de pista rápido para no frenar."], correct: 0, explanation: "Está estrictamente prohibido rebasar o adelantar a un vehículo detenido frente a un paso peatonal." },
+                { id: "m2_14", module: 2, points: 2, difficulty: "avanzado", question: "¿Qué sanción impone la Ley Emilia en caso de conducir en estado de ebriedad y causar lesiones gravísimas o muerte?", options: ["Penalidad de cárcel efectiva de al menos un año, además de multas e inhabilitación perpetua de licencia.", "Solo una multa en UTM y suspensión por 3 meses.", "Trabajo comunitario de fin de semana.", "Retención del vehículo por 24 horas."], correct: 0, explanation: "La Ley Emilia establece cárcel efectiva de al menos 1 año para delitos graves bajo estado de ebriedad." },
+                { id: "m2_15", module: 2, points: 2, difficulty: "avanzado", question: "Si un conductor con licencia nueva incurre en una infracción gravísima (ej. exceso grave de velocidad o luz roja), ¿qué puede ocurrir?", options: ["Multa elevada en UTM y suspensión de la licencia entre 5 y 45 días.", "Solo una amonestación verbal de Carabineros.", "Pérdida automática de la licencia para siempre.", "Pago de un 10% del valor del automóvil."], correct: 0, explanation: "Las infracciones gravísimas conllevan multas de 1,5 a 3 UTM y suspensión de la licencia." },
+                { id: "m2_16", module: 2, points: 1, difficulty: "avanzado", question: "¿A qué distancia mínima de una señal PARE, CEDA EL PASO o de un disco de advertencia de peligro está prohibido estacionar?", options: ["A menos de 10 metros.", "A menos de 3 metros.", "A menos de 20 metros.", "A menos de 50 metros."], correct: 0, explanation: "Estacionar a menos de 10 m obstaculiza la visibilidad de señales críticas para los demás conductores." },
+                { id: "m2_17", module: 2, points: 2, difficulty: "avanzado", question: "¿Cuál es la velocidad máxima permitida para un vehículo que circula por una carretera rural de dos o más pistas por sentido?", options: ["120 km/h.", "100 km/h.", "130 km/h.", "110 km/h."], correct: 0, explanation: "En vías rurales de dos o más pistas de circulación por sentido, el máximo legal es 120 km/h." },
+                { id: "m2_18", module: 2, points: 1, difficulty: "avanzado", question: "En un cruce con semáforo en verde, si la intersección está completamente congestionada y no podrás despejarla, ¿qué debes hacer?", options: ["No ingresar al cruce y esperar detrás de la línea de detención aunque esté en verde.", "Avanzar hasta la mitad para ganar espacio.", "Tocar la bocina para que todos avancen.", "Subir a la vereda para esquivar el taco."], correct: 0, explanation: "Está prohibido bloquear el cruce aunque tengas luz verde, para no entorpecer el tránsito transversal." },
+
+                // ---------------------------------------------------------
+                // MÓDULO 3: MECÁNICA, FÍSICA Y SEGURIDAD (17 preguntas)
+                // ---------------------------------------------------------
+                { id: "m3_01", module: 3, points: 2, difficulty: "basico", question: "¿Hasta qué edad deben viajar los niños en un Sistema de Retención Infantil (silla o alzador) en Chile?", options: ["Hasta cumplir 9 años (o alcanzar 135 cm y 33 kg).", "Hasta cumplir 4 años.", "Hasta cumplir 12 años en el asiento delantero.", "Hasta cumplir 6 años solo en carretera."], correct: 0, explanation: "Menores de 12 años siempre atrás, y hasta cumplir 9 años (o 135 cm y 33 kg) deben usar SRI." },
+                { id: "m3_02", module: 3, points: 1, difficulty: "basico", question: "Si duplicas tu velocidad (ej. de 40 a 80 km/h), ¿qué ocurre con tu distancia de frenado?", options: ["Se cuadruplica (aumenta 4 veces).", "Se duplica (aumenta 2 veces).", "Aumenta solo en un 50%.", "Se mantiene casi igual con frenos ABS."], correct: 0, explanation: "La energía cinética crece con el cuadrado de la velocidad, cuadruplicando la distancia de frenado." },
+                { id: "m3_03", module: 3, points: 1, difficulty: "basico", question: "¿Cómo se compone la Distancia de Detención Total?", options: ["Distancia de Reacción + Distancia de Frenado.", "Solo la distancia desde que pisas el freno.", "Distancia de Frenado menos Distancia de Reacción.", "Distancia recorrida en 10 segundos."], correct: 0, explanation: "Incluye la distancia recorrida mientras reaccionas y la distancia mientras el auto frena." },
+                { id: "m3_04", module: 3, points: 1, difficulty: "basico", question: "Si se enciende un testigo de color ROJO (aceite o temperatura) en el tablero mientras conduces, ¿qué debes hacer?", options: ["Detenerte de inmediato en un lugar seguro y apagar el motor.", "Seguir conduciendo despacio hasta llegar a casa.", "Ignorarlo si el auto no hace ruido.", "Acelerar para que se apague la luz."], correct: 0, explanation: "Las luces testigo rojas indican una falla crítica que puede dañar el motor o comprometer la seguridad." },
+                { id: "m3_05", module: 3, points: 1, difficulty: "basico", question: "¿Cuál es la profundidad mínima legal de los surcos de un neumático en Chile?", options: ["1,6 milímetros.", "0,5 milímetros.", "4,0 milímetros.", "3,5 milímetros."], correct: 0, explanation: "El mínimo legal es 1,6 mm, aunque se recomienda cambiarlos al llegar a 3 mm." },
+                { id: "m3_06", module: 3, points: 1, difficulty: "basico", question: "¿Cuál es la función principal del sistema de frenos ABS?", options: ["Evitar que las ruedas se bloqueen para mantener el control de la dirección al frenar.", "Hacer que el auto frene en 1 metro sobre hielo.", "Frenar automáticamente al soltar el volante.", "Evitar el desgaste del embrague."], correct: 0, explanation: "El ABS impide el bloqueo de las ruedas permitiendo esquivar obstáculos durante una frenada de emergencia." },
+                { id: "m3_07", module: 3, points: 1, difficulty: "intermedio", question: "¿Cómo debe ajustarse el apoyacabezas del asiento?", options: ["Su borde superior a la altura superior de la cabeza y cerca de la nuca.", "Lo más bajo posible para ver mejor atrás.", "A la altura de los hombros.", "Inclinado completamente hacia atrás."], correct: 0, explanation: "Un ajuste correcto previene el efecto latigazo cervical ante un choque trasero." },
+                { id: "m3_08", module: 3, points: 1, difficulty: "intermedio", question: "¿Cuál es la presión correcta que deben tener los neumáticos?", options: ["La recomendada por el fabricante del vehículo (según carga), medida en frío.", "La máxima que soporte la válvula.", "Un 50% más en verano.", "Siempre 40 PSI para todos los autos."], correct: 0, explanation: "La presión recomendada por el fabricante garantiza adherencia óptima y desgaste uniforme." },
+                { id: "m3_09", module: 3, points: 1, difficulty: "intermedio", question: "Si los neumáticos están desgastados SOLO en el centro de la banda de rodadura, ¿qué indica?", options: ["Exceso de presión de inflado.", "Falta de presión de inflado.", "Problemas en el alternador.", "Desgaste de pastillas de freno."], correct: 0, explanation: "El exceso de presión abomba el centro del neumático haciendo que se desgaste antes." },
+                { id: "m3_10", module: 3, points: 1, difficulty: "intermedio", question: "Si al frenar bruscamente sientes que el pedal de freno está 'esponjoso' y se hunde demasiado, ¿cuál es la causa más probable?", options: ["Aire en el circuito hidráulico o bajo nivel de líquido de frenos.", "Exceso de aceite en el motor.", "Batería descargada.", "Filtro de aire sucio."], correct: 0, explanation: "La presencia de aire en las cañerías o poco líquido de frenos reduce la presión hidráulica." },
+                { id: "m3_11", module: 3, points: 1, difficulty: "intermedio", question: "¿Qué ocurre con la distancia de reacción si el conductor está fatigado o distraído?", options: ["Aumenta significativamente.", "Disminuye por reflejo automático.", "Se mantiene exactamente en 1 segundo.", "No afecta si el auto es nuevo."], correct: 0, explanation: "La fatiga, el alcohol o el celular ralentizan la percepción y aumentan los metros recorridos antes de frenar." },
+                { id: "m3_12", module: 3, points: 1, difficulty: "intermedio", question: "¿Cuál es el tiempo de reacción promedio de un conductor atento?", options: ["Aproximadamente 1 segundo.", "0,1 segundos.", "3 segundos.", "5 segundos."], correct: 0, explanation: "En condiciones normales un conductor atento tarda alrededor de 1 segundo desde que ve un peligro hasta frenar." },
+                { id: "m3_13", module: 3, points: 2, difficulty: "avanzado", question: "Un vehículo viaja a 90 km/h. Aproximadamente, ¿cuántos metros recorre durante 1 segundo (tiempo de reacción)?", options: ["Unos 25 metros.", "Unos 10 metros.", "Unos 50 metros.", "Unos 5 metros."], correct: 0, explanation: "Cálculo rápido: (90 / 10) × 3 = 27 m (exactamente 90 / 3,6 = 25 metros por segundo)." },
+                { id: "m3_14", module: 3, points: 1, difficulty: "avanzado", question: "¿Qué indica un desgaste irregular en los bordes exteriores (hombros) de ambos neumáticos delanteros?", options: ["Falta de presión de aire (inflado insuficiente).", "Exceso de presión de aire.", "Bomba de agua defectuosa.", "Uso excesivo de frenos ABS."], correct: 0, explanation: "Al estar poco inflado, el peso recae en los bordes exteriores del neumático y se calienta más." },
+                { id: "m3_15", module: 3, points: 1, difficulty: "avanzado", question: "¿Para qué sirve el sistema de Control Electrónico de Estabilidad (ESP / ESC)?", options: ["Para frenar individualmente las ruedas y evitar derrapes o pérdidas de trayectoria en curvas.", "Para ahorrar combustible en autopista.", "Para inflar los neumáticos automáticamente.", "Para acelerar más rápido en pendiente."], correct: 0, explanation: "El ESP detecta pérdida de trayectoria y frena selectivamente ruedas para estabilizar el vehículo." },
+                { id: "m3_16", module: 3, points: 1, difficulty: "avanzado", question: "Si el automóvil tiene airbag frontal, ¿debe usarse el cinturón de seguridad?", options: ["Sí, siempre; el airbag es un sistema complementario y sin cinturón puede causar lesiones graves.", "No, el airbag reemplaza por completo al cinturón.", "Solo en carreteras sobre 80 km/h.", "Solo en el asiento del copiloto."], correct: 0, explanation: "El airbag está diseñado para funcionar en conjunto con el cinturón de seguridad." },
+                { id: "m3_17", module: 3, points: 1, difficulty: "avanzado", question: "¿Qué indica la emisión de humo azulado denso por el tubo de escape?", options: ["Que el motor está quemando aceite.", "Condensación normal de agua en la mañana.", "Mezcla de combustible perfecta.", "Bajo nivel de líquido limpiaparabrisas."], correct: 0, explanation: "El humo azulado señala consumo/quema de aceite en la cámara de combustión." },
+
+                // ---------------------------------------------------------
+                // MÓDULO 4: CONDICIONES DIFÍCILES Y EFICIENCIA (17 preguntas)
+                // ---------------------------------------------------------
+                { id: "m4_01", module: 4, points: 1, difficulty: "basico", question: "¿Por qué son especialmente peligrosos los primeros minutos de lluvia tras varios días secos?", options: ["El agua se mezcla con aceite y polvo formando una capa muy resbaladiza.", "Las luces bajas pierden alcance de inmediato.", "Los discos de freno se congelan.", "La dirección se pone rígida."], correct: 0, explanation: "La mezcla de agua con residuos de aceite y tierra reduce drásticamente la adherencia." },
+                { id: "m4_02", module: 4, points: 1, difficulty: "basico", question: "¿Qué debes hacer si sufres 'aquaplaning' (hidroplaneo) sobre agua acumulada?", options: ["Soltar suavemente el acelerador sin frenar ni girar bruscamente.", "Frenar a fondo de inmediato.", "Girar el volante rápido hacia la berma.", "Acelerar para salir rápido del charco."], correct: 0, explanation: "Sin adherencia, frenar o girar provocará un derrape cuando las ruedas vuelvan a tocar el asfalto." },
+                { id: "m4_03", module: 4, points: 1, difficulty: "basico", question: "¿A qué distancia aproximada debes cambiar de luces altas a bajas al cruzarte con otro auto de noche?", options: ["A unos 200 metros antes de cruzarse.", "A menos de 20 metros.", "Solo si te hacen cambio de luces.", "No es necesario bajarlas en carretera."], correct: 0, explanation: "Bajar las luces a ~200 metros evita encandilar al conductor que viene en sentido contrario." },
+                { id: "m4_04", module: 4, points: 1, difficulty: "basico", question: "¿Qué luces debes usar en presencia de niebla espesa?", options: ["Luces bajas y neblineras (nunca luces altas).", "Luces altas al máximo.", "Solo luces de emergencia sin luces bajas.", "Todas las luces apagadas."], correct: 0, explanation: "Las luces altas rebotan en las gotas de la niebla creando una pared blanca." },
+                { id: "m4_05", module: 4, points: 1, difficulty: "basico", question: "¿Cómo se usa correctamente la pista de aceleración al ingresar a una autopista?", options: ["Acelerando hasta igualar la velocidad del flujo antes de incorporarse.", "Deteniéndose al inicio de la pista para esperar.", "Entrando a 40 km/h para que otros frenen.", "Tocando la bocina para exigir el paso."], correct: 0, explanation: "Su objetivo es permitir una incorporación fluida y segura a la velocidad del tránsito." },
+                { id: "m4_06", module: 4, points: 1, difficulty: "basico", question: "¿Qué práctica corresponde a una 'conducción eficiente'?", options: ["Pasar a marchas altas sin revolucionar de más y mantener velocidad uniforme.", "Bajar pendientes en punto muerto (neutro).", "Calentar el motor detenido durante 10 minutos.", "Acelerar fuerte en cada semáforo en verde."], correct: 0, explanation: "Conducir suave y en marchas altas a bajas revoluciones ahorra hasta un 15-20% de combustible." },
+                { id: "m4_07", module: 4, points: 1, difficulty: "basico", question: "¿Dónde debe guardarse el chaleco reflectante obligatorio en el auto?", options: ["En un lugar accesible desde el interior (ej. guantera).", "Dentro de la rueda de repuesto en el maletero.", "En el portaequipajes del techo.", "Bajo el capó del motor."], correct: 0, explanation: "Debes poder ponértelo ANTES de descender del vehículo en caso de panne." },
+                { id: "m4_08", module: 4, points: 1, difficulty: "intermedio", question: "Al conducir por una autopista con hielo o nieve en la calzada, ¿qué distancia de seguridad se recomienda respecto al vehículo de adelante?", options: ["Al menos el triple o más de la distancia habitual (mucho mayor que en seco).", "La misma que en pavimento seco.", "Más cerca para ver sus luces traseras.", "Basta con 5 metros."], correct: 0, explanation: "En hielo la distancia de frenado puede multiplicarse hasta por 10 veces." },
+                { id: "m4_09", module: 4, points: 1, difficulty: "intermedio", question: "En un túnel, si tu vehículo sufre una panne y no puedes salir de él, ¿qué debes hacer primero?", options: ["Orillar el auto lo más posible, encender luces de emergencia, ponerte el chaleco y pedir ayuda desde un poste SOS.", "Quedarte dentro del auto con las luces apagadas.", "Caminar por la mitad de la calzada.", "Fumar un cigarrillo para relajarte."], correct: 0, explanation: "Nunca te quedes en la calzada ni te alejes sin señalizar y usar chaleco reflectante." },
+                { id: "m4_10", module: 4, points: 1, difficulty: "intermedio", question: "Al descender una pendiente muy prolongada, ¿qué técnica evita el sobrecalentamiento de los frenos?", options: ["Usar el freno de motor (bajar en una marcha más baja).", "Pisar continuamente el pedal de freno.", "Colocar el auto en punto muerto (neutro).", "Apagar el motor durante la bajada."], correct: 0, explanation: "El freno de motor controla la velocidad sin fatigar ni recalentar las pastillas y discos." },
+                { id: "m4_11", module: 4, points: 1, difficulty: "intermedio", question: "¿Qué ocurre al conducir con las ventanillas totalmente abiertas en carretera a 100 km/h?", options: ["Aumenta la resistencia aerodinámica y sube el consumo de combustible.", "Ahorra hasta un 30% de combustible.", "Mejora la estabilidad en curvas cerradas.", "No tiene ningún efecto en el consumo."], correct: 0, explanation: "A alta velocidad el aire frena el vehículo; es más eficiente cerrar ventanillas y usar ventilación." },
+                { id: "m4_12", module: 4, points: 1, difficulty: "intermedio", question: "Al conducir de noche con luces bajas, ¿a qué distancia aproximada puedes ver a un peatón vestido con ropa oscura (sin reflectante)?", options: ["A unos 25 metros.", "A unos 150 metros.", "A unos 80 metros.", "A unos 200 metros."], correct: 0, explanation: "Con ropa oscura la visibilidad es mínima (~25 m), frente a ~125 m si usa elementos reflectantes." },
+                { id: "m4_13", module: 4, points: 1, difficulty: "intermedio", question: "Si te encandilan las luces altas de un vehículo que viene en sentido contrario, ¿hacia dónde debes dirigir tu mirada?", options: ["Hacia el borde derecho de la calzada reduciendo la velocidad.", "Directamente a los focos del otro auto.", "Cerrar los ojos por 2 segundos.", "Acelerar para pasar rápido."], correct: 0, explanation: "Mirar al borde derecho evita el deslumbramiento y te mantiene dentro de tu pista." },
+                { id: "m4_14", module: 4, points: 1, difficulty: "avanzado", question: "¿Qué significa conducir en una autopista con la 'regla de los 3 segundos'?", options: ["Mantener al menos 3 segundos de distancia temporal respecto al vehículo que te precede.", "Frenar cada 3 segundos en bajadas.", "Mirar el retrovisor solo cada 3 segundos.", "Tardar 3 segundos en cambiar de pista."], correct: 0, explanation: "Elegir un punto fijo y contar 3 segundos garantiza una distancia segura proporcional a tu velocidad." },
+                { id: "m4_15", module: 4, points: 1, difficulty: "avanzado", question: "Al transportar carga pesada sobre un portaequipajes en el techo, ¿qué efecto dinámico se produce?", options: ["Se eleva el centro de gravedad, disminuyendo la estabilidad en curvas y aumentando el consumo.", "Mejora la adherencia en pavimento mojado.", "Disminuye la distancia de frenado.", "No altera el comportamiento del vehículo."], correct: 0, explanation: "El centro de gravedad más alto aumenta el balanceo y reduce la estabilidad lateral." },
+                { id: "m4_16", module: 4, points: 1, difficulty: "avanzado", question: "¿Por qué las detenciones en la berma de una autopista solo están permitidas en emergencias?", options: ["Por el altísimo riesgo de colisión trasera a alta velocidad.", "Porque el pavimento de la berma es de tierra.", "Porque está reservada para bicicletas.", "Solo se prohíbe durante la noche."], correct: 0, explanation: "La berma no es una zona de descanso ni estacionamiento; detenerse allí es extremadamente peligroso." },
+                { id: "m4_17", module: 4, points: 1, difficulty: "avanzado", question: "Si al ingresar a una curva tu auto sufre un 'subviraje' (se va recto sin doblar), ¿qué debes hacer?", options: ["Soltar suavemente el acelerador y no girar aún más el volante hasta recuperar adherencia.", "Acelerar a fondo para que las ruedas tracen la curva.", "Frenar violentamente en seco.", "Tirar del freno de mano."], correct: 0, explanation: "Al soltar el acelerador transfieres peso al eje delantero y recuperas capacidad de giro." }
+            ];
+
+            const FLASHCARDS = [
+                { id: "fc1", module: 1, front: "Distancia lateral mínima para adelantar a un ciclista", hint: "Ley de Convivencia Vial", back: "Al menos 1,5 metros de separación lateral." },
+                { id: "fc2", module: 1, front: "Protocolo PAS ante un siniestro vial", hint: "Tres pasos en orden", back: "Proteger la zona, Avisar a emergencias (131/132/133) y Socorrer sin quitar cascos." },
+                { id: "fc3", module: 1, front: "Cables color naranja en autos eléctricos", hint: "Advertencia de seguridad", back: "Identifican cableado de alta tensión con peligro de electrocución." },
+                { id: "fc4", module: 1, front: "Técnica Holandesa al bajar del auto", hint: "Previene accidentes con ciclistas", back: "Abrir la puerta con la mano más alejada para girar el torso y mirar hacia atrás." },
+                { id: "fc5", module: 2, front: "Velocidad máxima urbana general en Chile", hint: "Sin señalización distinta", back: "50 km/h en zonas urbanas." },
+                { id: "fc6", module: 2, front: "Estado de ebriedad vs. bajo la influencia", hint: "Gramos de alcohol por litro de sangre", back: "Bajo la influencia: 0,31 a 0,79 g/l. Estado de ebriedad: 0,8 g/l o más." },
+                { id: "fc7", module: 2, front: "Distancia mínima al estacionar (esquina / grifo)", hint: "Dos cifras en metros", back: "10 metros de una esquina y 5 metros de un grifo contra incendios." },
+                { id: "fc8", module: 3, front: "Edad obligatoria para Silla Infantil (SRI)", hint: "Vehículos particulares", back: "Menores de 12 años siempre atrás; hasta cumplir 9 años (o 135 cm y 33 kg) en SRI." },
+                { id: "fc9", module: 3, front: "Fórmula de la Distancia de Detención Total", hint: "Dos etapas clave", back: "Distancia de Reacción + Distancia de Frenado." },
+                { id: "fc10", module: 3, front: "Profundidad mínima legal de neumáticos", hint: "Medida en milímetros", back: "1,6 mm mínimo legal (recomendable cambiarlos a los 3 mm)." },
+                { id: "fc11", module: 4, front: "Cambio de luces altas a bajas de noche", hint: "Distancia aproximada en carretera", back: "Aproximadamente a 200 metros antes de cruzarse con otro vehículo." },
+                { id: "fc12", module: 4, front: "Qué hacer ante el efecto Aquaplaning", hint: "Pérdida de contacto por agua", back: "Soltar suavemente el acelerador, sujetar firme el volante y NO frenar ni girar bruscamente." }
+            ];
+
+            const WED_EXERCISES = [
+                { id: "w1", title: "Estacionamiento en paralelo", desc: "Practicar maniobra en retroceso usando espejos y mirando puntos ciegos." },
+                { id: "w2", title: "Salida en pendiente sin retroceder", desc: "Coordinar embrague/freno (o auto-hold) de manera suave en subida." },
+                { id: "w3", title: "Uso correcto de espejos y luces bajas", desc: "Regular espejos antes de salir y encender luces al caer la tarde." },
+                { id: "w4", title: "Señalización anticipada (30 m antes)", desc: "Activar intermitentes con tiempo antes de virar o cambiar de pista." },
+                { id: "w5", title: "Convivencia vial con ciclistas y peatones", desc: "Ceder paso al virar y mantener al menos 1,5 m al adelantar ciclos." }
+            ];
+
+            // ---------------------------------------------------------
+            // ESTADO & LOCALSTORAGE
+            // ---------------------------------------------------------
+            const STORAGE_KEY = "ruta_b_nexteo_v3";
+            const DAILY_GOAL_SEC = 600; // 10 min
+
+            const LEVELS = {
+                1: { key: "basico", label: "Nivel 1 · Básico", next: "Nivel 2 · Intermedio", pct: 33 },
+                2: { key: "intermedio", label: "Nivel 2 · Intermedio", next: "Nivel 3 · Avanzado", pct: 66 },
+                3: { key: "avanzado", label: "Nivel 3 · Avanzado", next: "¡Nivel máximo alcanzado!", pct: 100 }
+            };
+
+            let state = {
+                dailySeconds: {},
+                streak: 0,
+                lastGoalDate: null,
+                level: 1, // 1: Básico, 2: Intermedio, 3: Avanzado
+                totalAnswered: 0,
+                totalCorrect: 0,
+                moduleStats: { 1: { c: 0, t: 0 }, 2: { c: 0, t: 0 }, 3: { c: 0, t: 0 }, 4: { c: 0, t: 0 } },
+                wrongIds: [],
+                fcMastered: [],
+                fcReview: [],
+                wedChecked: [],
+                wedSessions: 0,
+                alarms: {
+                    dailyEnabled: true,
+                    dailyTime: "20:00",
+                    wedEnabled: true,
+                    wedTime: "19:30",
+                    lastDailyFired: null,
+                    lastWedFired: null
+                }
+            };
+
+            function getDateStr(dateObj) {
+                const d = dateObj || new Date();
+                return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        state = Object.assign({}, state, parsed);
+                        state.alarms = Object.assign({ dailyEnabled: true, dailyTime: "20:00", wedEnabled: true, wedTime: "19:30" }, parsed.alarms || {});
+                    }
+                } catch (err) {
+                    console.warn("No se pudo leer localStorage:", err);
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (err) {
+                    console.warn("No se pudo guardar localStorage:", err);
+                }
+            }
+
+            // ---------------------------------------------------------
+            // UTILIDADES: TOAST, FORMATO Y AUDIO
+            // ---------------------------------------------------------
+            function showToast(msg, type) {
+                const container = document.getElementById("toast-container");
+                if (!container) return;
+                const colors = {
+                    blue: "bg-slate-900 text-white border-slate-700",
+                    emerald: "bg-emerald-600 text-white border-emerald-500",
+                    amber: "bg-amber-500 text-white border-amber-400",
+                    rose: "bg-rose-600 text-white border-rose-500"
+                };
+                const el = document.createElement("div");
+                el.className = "pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all duration-300 " + (colors[type] || colors.blue);
+                el.textContent = msg;
+                container.appendChild(el);
+                setTimeout(function () {
+                    el.style.opacity = "0";
+                    el.style.transform = "translateY(-6px)";
+                    setTimeout(function () { el.remove(); }, 300);
+                }, 3200);
+            }
+
+            function formatMMSS(sec) {
+                const m = Math.floor(sec / 60);
+                const s = sec % 60;
+                return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+            }
+
+            function playAlarmTone() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) {
+                        showToast("Tu navegador no soporta audio sintetizado.", "amber");
+                        return;
+                    }
+                    const ctx = new AudioCtx();
+                    const notes = [523.25, 659.25, 783.99];
+                    notes.forEach(function (freq, i) {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = "sine";
+                        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
+                        gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.14);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.45);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(ctx.currentTime + i * 0.14);
+                        osc.stop(ctx.currentTime + i * 0.14 + 0.45);
+                    });
+                    showToast("🔔 Sonido de alarma reproducido.", "blue");
+                } catch (e) {
+                    showToast("No se pudo reproducir el sonido.", "amber");
+                }
+            }
+
+            function shuffle(arr) {
+                const a = arr.slice();
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const tmp = a[i];
+                    a[i] = a[j];
+                    a[j] = tmp;
+                }
+                return a;
+            }
+
+            // ---------------------------------------------------------
+            // NAVEGACIÓN ENTRE PESTAÑAS
+            // ---------------------------------------------------------
+            const TABS = ["inicio", "practicar", "flashcards", "progreso", "alarmas"];
+
+            function switchTab(tabName) {
+                TABS.forEach(function (t) {
+                    const section = document.getElementById("tab-" + t);
+                    if (section) {
+                        if (t === tabName) section.classList.remove("hidden");
+                        else section.classList.add("hidden");
+                    }
+                });
+
+                document.querySelectorAll(".nav-desktop-btn").forEach(function (btn) {
+                    if (btn.dataset.tabTarget === tabName) {
+                        btn.className = "nav-desktop-btn px-4 py-1.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-blue-600 shadow-sm";
+                    } else {
+                        btn.className = "nav-desktop-btn px-4 py-1.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-slate-600 hover:text-slate-900";
+                    }
+                });
+
+                document.querySelectorAll(".nav-mobile-btn").forEach(function (btn) {
+                    if (btn.dataset.tabTarget === tabName) {
+                        btn.className = "nav-mobile-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-blue-600";
+                    } else {
+                        btn.className = "nav-mobile-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-400";
+                    }
+                });
+
+                if (tabName === "progreso") renderProgressTab();
+                if (tabName === "flashcards") renderFlashcard();
+                if (tabName === "alarmas") syncAlarmsUI();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+
+            document.querySelectorAll("[data-tab-target]").forEach(function (el) {
+                el.addEventListener("click", function () {
+                    switchTab(el.dataset.tabTarget);
+                });
+            });
+
+            // ---------------------------------------------------------
+            // CRONÓMETRO DE 10 MINUTOS (NUNCA INICIA SOLO)
+            // ---------------------------------------------------------
+            let timerRunning = false;
+            let timerHandle = null;
+            const RING_CIRCUMFERENCE = 326.72; // 2 * PI * 52
+
+            function updateTimerUI() {
+                const today = getDateStr();
+                const sec = state.dailySeconds[today] || 0;
+                const pct = Math.min(100, Math.round((sec / DAILY_GOAL_SEC) * 100));
+                const offset = RING_CIRCUMFERENCE - (pct / 100) * RING_CIRCUMFERENCE;
+
+                const timeText = formatMMSS(sec);
+                document.getElementById("header-timer-text").textContent = timeText;
+                document.getElementById("hero-time-display").textContent = timeText;
+                document.getElementById("hero-pct-badge").textContent = pct >= 100 ? "¡Meta cumplida!" : pct + "% hoy";
+                document.getElementById("hero-progress-ring").style.strokeDashoffset = String(offset);
+
+                const primaryBtn = document.getElementById("btn-timer-primary");
+                const headerIcon = document.getElementById("header-timer-icon");
+                const statusText = document.getElementById("hero-status-text");
+
+                if (timerRunning) {
+                    primaryBtn.innerHTML = '<i class="fa-solid fa-pause"></i> Pausar';
+                    primaryBtn.className = "px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white font-bold text-sm transition shadow-md shadow-amber-500/20 flex items-center gap-2";
+                    headerIcon.className = "fa-solid fa-pause text-amber-500 text-[10px]";
+                    statusText.textContent = "Sumando tiempo a tu meta diaria de 10 minutos...";
+                } else {
+                    primaryBtn.innerHTML = sec > 0 ? '<i class="fa-solid fa-play"></i> Reanudar' : '<i class="fa-solid fa-play"></i> Iniciar 10 min ahora';
+                    primaryBtn.className = "px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold text-sm transition shadow-md shadow-blue-500/20 flex items-center gap-2";
+                    headerIcon.className = "fa-solid fa-play text-blue-600 text-[10px]";
+                    statusText.textContent = sec >= DAILY_GOAL_SEC ? "¡Felicitaciones! Ya completaste tus 10 minutos hoy." : "Cronómetro en pausa. Pulsa Iniciar cuando estés listo.";
+                }
+
+                document.getElementById("header-streak").textContent = String(state.streak || 0);
+                document.getElementById("weekly-streak-text").textContent = String(state.streak || 0);
+
+                // Actualizar nivel en Hero y Mi Progreso
+                const lvlInfo = LEVELS[state.level || 1] || LEVELS[1];
+                const heroLvlBadge = document.getElementById("hero-level-badge");
+                if (heroLvlBadge) heroLvlBadge.innerHTML = '<i class="fa-solid fa-signal mr-1"></i> ' + lvlInfo.label;
+                const heroLvlLabel = document.getElementById("hero-level-progress-label");
+                if (heroLvlLabel) heroLvlLabel.textContent = state.level >= 3 ? "¡Dominas todos los niveles!" : "Próximo: " + lvlInfo.next;
+                const heroLvlPct = document.getElementById("hero-level-pct");
+                if (heroLvlPct) heroLvlPct.textContent = state.level >= 3 ? "100% Máximo" : "Logra ≥80% en un test";
+                const heroLvlBar = document.getElementById("hero-level-bar");
+                if (heroLvlBar) heroLvlBar.style.width = lvlInfo.pct + "%";
+                const progLvlPill = document.getElementById("progress-level-pill");
+                if (progLvlPill) progLvlPill.textContent = lvlInfo.label;
+                const progLvlBar = document.getElementById("progress-level-bar");
+                if (progLvlBar) progLvlBar.style.width = lvlInfo.pct + "%";
+            }
+
+            function startTimer() {
+                if (timerRunning) return;
+                timerRunning = true;
+                document.getElementById("welcome-prompt-banner").classList.add("hidden");
+                if (timerHandle) clearInterval(timerHandle);
+                timerHandle = setInterval(function () {
+                    if (!timerRunning) return;
+                    const today = getDateStr();
+                    const prev = state.dailySeconds[today] || 0;
+                    const next = prev + 1;
+                    state.dailySeconds[today] = next;
+
+                    if (prev < DAILY_GOAL_SEC && next >= DAILY_GOAL_SEC && state.lastGoalDate !== today) {
+                        state.streak = (state.streak || 0) + 1;
+                        state.lastGoalDate = today;
+                        saveState();
+                        playAlarmTone();
+                        showToast("🎉 ¡Meta diaria de 10 minutos cumplida! Racha: " + state.streak + " días.", "emerald");
+                    }
+                    if (next % 5 === 0) saveState();
+                    updateTimerUI();
+                }, 1000);
+                updateTimerUI();
+                showToast("⏱️ Sesión de 10 minutos iniciada.", "blue");
+            }
+
+            function pauseTimer() {
+                timerRunning = false;
+                if (timerHandle) {
+                    clearInterval(timerHandle);
+                    timerHandle = null;
+                }
+                saveState();
+                updateTimerUI();
+                showToast("Cronómetro en pausa.", "amber");
+            }
+
+            function toggleTimer() {
+                if (timerRunning) pauseTimer();
+                else startTimer();
+            }
+
+            function resetTimer() {
+                pauseTimer();
+                const today = getDateStr();
+                state.dailySeconds[today] = 0;
+                saveState();
+                updateTimerUI();
+                renderWeeklyStreak();
+                showToast("Cronómetro de hoy reiniciado a 00:00.", "blue");
+            }
+
+            document.getElementById("btn-banner-start").addEventListener("click", startTimer);
+            document.getElementById("btn-banner-explore").addEventListener("click", function () {
+                document.getElementById("welcome-prompt-banner").classList.add("hidden");
+                showToast("Puedes iniciar el cronómetro cuando quieras.", "blue");
+            });
+            document.getElementById("btn-timer-primary").addEventListener("click", toggleTimer);
+            document.getElementById("header-timer-pill").addEventListener("click", toggleTimer);
+            document.getElementById("btn-timer-reset").addEventListener("click", resetTimer);
+
+            // ---------------------------------------------------------
+            // PRACTICAR: TESTS POR MÓDULO, DIFICULTAD, SIMULACRO Y ERRORES
+            // ---------------------------------------------------------
+            let currentQuizMode = 1;
+            let currentDiffFilter = "auto";
+            let quizPool = [];
+            let quizIdx = 0;
+            let quizScore = 0;
+            let quizAnswered = false;
+
+            function getActiveDifficultyKey() {
+                if (currentDiffFilter === "auto") {
+                    return (LEVELS[state.level || 1] || LEVELS[1]).key;
+                }
+                return currentDiffFilter;
+            }
+
+            function startQuiz(mode) {
+                currentQuizMode = mode;
+                quizIdx = 0;
+                quizScore = 0;
+                quizAnswered = false;
+
+                const diffKey = getActiveDifficultyKey();
+                const badge = document.getElementById("practice-mode-badge");
+                if (mode === "simulacro") {
+                    badge.textContent = "Ensayo Oficial (35 preg. aleatorias)";
+                    const prioritized = shuffle(QUESTIONS.filter(function (q) { return q.difficulty === diffKey; }));
+                    const rest = shuffle(QUESTIONS.filter(function (q) { return q.difficulty !== diffKey; }));
+                    quizPool = shuffle(prioritized.concat(rest)).slice(0, 35);
+                } else if (mode === "errores") {
+                    badge.textContent = "Repaso de errores";
+                    quizPool = shuffle(QUESTIONS.filter(function (q) { return (state.wrongIds || []).includes(q.id); }));
+                } else {
+                    const mod = MODULES.find(function (m) { return m.id === Number(mode); });
+                    badge.textContent = (mod ? mod.title : "Módulo " + mode) + " · " + diffKey.charAt(0).toUpperCase() + diffKey.slice(1);
+                    const modQs = QUESTIONS.filter(function (q) { return q.module === Number(mode); });
+                    const diffQs = shuffle(modQs.filter(function (q) { return q.difficulty === diffKey; }));
+                    const otherQs = shuffle(modQs.filter(function (q) { return q.difficulty !== diffKey; }));
+                    quizPool = diffQs.concat(otherQs).slice(0, 10);
+                }
+
+                // Actualizar pills de dificultad
+                document.querySelectorAll(".diff-mode-btn").forEach(function (b) {
+                    if (b.dataset.diff === currentDiffFilter) {
+                        b.className = "diff-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-indigo-600 text-white border-indigo-600";
+                    } else {
+                        b.className = "diff-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-white text-slate-600 border-slate-200 hover:border-indigo-300";
+                    }
+                });
+
+                // Actualizar pills de selección de módulo
+                document.querySelectorAll(".quiz-mode-btn").forEach(function (b) {
+                    const isMatch = String(b.dataset.quizMode) === String(mode);
+                    if (isMatch) {
+                        b.className = "quiz-mode-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-blue-600 text-white border-blue-600";
+                    } else if (b.dataset.quizMode === "simulacro") {
+                        b.className = "quiz-mode-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100";
+                    } else {
+                        b.className = "quiz-mode-btn px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-white text-slate-600 border-slate-200 hover:border-blue-300";
+                    }
+                });
+
+                document.getElementById("quiz-active-card").classList.remove("hidden");
+                document.getElementById("quiz-summary-card").classList.add("hidden");
+                document.getElementById("quiz-levelup-banner").classList.add("hidden");
+                renderQuestion();
+            }
+
+            function renderQuestion() {
+                if (quizPool.length === 0) return;
+                const q = quizPool[quizIdx];
+                quizAnswered = false;
+
+                document.getElementById("quiz-counter-text").textContent = "Pregunta " + (quizIdx + 1) + " de " + quizPool.length;
+                document.getElementById("quiz-score-pill").textContent = "Aciertos: " + quizScore;
+                document.getElementById("quiz-progress-fill").style.width = Math.round(((quizIdx + 1) / quizPool.length) * 100) + "%";
+
+                const diffPill = document.getElementById("quiz-diff-pill");
+                if (diffPill) {
+                    const dText = q.difficulty === "avanzado" ? "Avanzado" : q.difficulty === "intermedio" ? "Intermedio" : "Básico";
+                    diffPill.textContent = dText;
+                    diffPill.className = q.difficulty === "avanzado"
+                        ? "px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold"
+                        : q.difficulty === "intermedio"
+                            ? "px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-bold"
+                            : "px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold";
+                }
+
+                const doublePill = document.getElementById("quiz-double-pill");
+                if (q.points === 2 || q.doublePoints) doublePill.classList.remove("hidden");
+                else doublePill.classList.add("hidden");
+
+                document.getElementById("quiz-question-text").textContent = q.question;
+                document.getElementById("quiz-feedback-box").classList.add("hidden");
+                document.getElementById("btn-quiz-next").classList.add("hidden");
+
+                const opts = shuffle(q.options.map(function (text, idx) {
+                    return { text: text, isCorrect: idx === q.correct };
+                }));
+                const letters = ["A", "B", "C", "D"];
+                const container = document.getElementById("quiz-options-container");
+                container.innerHTML = opts.map(function (o, idx) {
+                    return (
+                        '<button data-correct="' + (o.isCorrect ? "1" : "0") + '" class="quiz-option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50/70 hover:bg-blue-50/50 hover:border-blue-300 transition flex items-start gap-3.5">' +
+                            '<span class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-xs font-extrabold text-slate-600 flex items-center justify-center shrink-0">' + (letters[idx] || idx + 1) + '</span>' +
+                            '<span class="text-sm sm:text-base font-medium text-slate-800 leading-snug">' + o.text + '</span>' +
+                        '</button>'
+                    );
+                }).join("");
+
+                container.querySelectorAll(".quiz-option-btn").forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        handleAnswer(btn, btn.dataset.correct === "1", q);
+                    });
+                });
+            }
+
+            function handleAnswer(selectedBtn, isCorrect, q) {
+                if (quizAnswered) return;
+                quizAnswered = true;
+
+                const allBtns = document.querySelectorAll(".quiz-option-btn");
+                allBtns.forEach(function (b) {
+                    b.disabled = true;
+                    b.classList.remove("hover:bg-blue-50/50", "hover:border-blue-300");
+                    if (b.dataset.correct === "1") {
+                        b.className = "quiz-option-btn w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 flex items-start gap-3.5";
+                    }
+                });
+
+                if (isCorrect) {
+                    quizScore++;
+                    state.totalCorrect = (state.totalCorrect || 0) + 1;
+                    state.wrongIds = (state.wrongIds || []).filter(function (id) { return id !== q.id; });
+                } else {
+                    selectedBtn.className = "quiz-option-btn w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 flex items-start gap-3.5";
+                    if (!(state.wrongIds || []).includes(q.id)) {
+                        state.wrongIds.push(q.id);
+                    }
+                }
+
+                state.totalAnswered = (state.totalAnswered || 0) + 1;
+                if (!state.moduleStats[q.module]) state.moduleStats[q.module] = { c: 0, t: 0 };
+                state.moduleStats[q.module].t += 1;
+                if (isCorrect) state.moduleStats[q.module].c += 1;
+                saveState();
+                renderDashboardModules();
+
+                const fbBox = document.getElementById("quiz-feedback-box");
+                const fbIcon = document.getElementById("quiz-feedback-icon");
+                const fbTitle = document.getElementById("quiz-feedback-title");
+                const fbDesc = document.getElementById("quiz-feedback-desc");
+
+            document.querySelectorAll(".diff-mode-btn").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    currentDiffFilter = btn.dataset.diff;
+                    startQuiz(currentQuizMode);
+                });
+            });
+
+            document.querySelectorAll(".quiz-mode-btn").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    const mode = btn.dataset.quizMode;
+                    startQuiz(mode === "simulacro" ? "simulacro" : Number(mode));
+                });
+            });
+
+            document.getElementById("btn-quiz-next").addEventListener("click", function () {
+                if (quizIdx < quizPool.length - 1) {
+                    quizIdx++;
+                    renderQuestion();
+                } else {
+                    document.getElementById("quiz-active-card").classList.add("hidden");
+                    document.getElementById("quiz-summary-card").classList.remove("hidden");
+                    const pct = Math.round((quizScore / quizPool.length) * 100);
+                    document.getElementById("quiz-summary-score").textContent = quizScore + " / " + quizPool.length;
+                    document.getElementById("quiz-summary-pct").textContent = pct + "%";
+                    document.getElementById("quiz-summary-title").textContent = pct >= 80 ? "¡Excelente trabajo!" : "Buen entrenamiento, sigue así";
+
+                    // Ascenso automático de nivel si obtiene >= 80%
+                    const lvlBanner = document.getElementById("quiz-levelup-banner");
+                    const lvlText = document.getElementById("quiz-levelup-text");
+                    if (pct >= 80 && (state.level || 1) < 3 && quizPool.length >= 5) {
+                        state.level = (state.level || 1) + 1;
+                        saveState();
+                        updateTimerUI();
+                        lvlBanner.classList.remove("hidden");
+                        lvlText.textContent = "Alcanzaste " + pct + "% de aciertos. Ahora estás en " + LEVELS[state.level].label + ".";
+                        playAlarmTone();
+                        showToast("🚀 ¡Subiste a " + LEVELS[state.level].label + "!", "emerald");
+                    } else {
+                        lvlBanner.classList.add("hidden");
+                    }
+                }
+            });
+
+            document.getElementById("btn-quiz-restart").addEventListener("click", function () {
+                startQuiz(currentQuizMode);
+            });
+            document.getElementById("btn-summary-retry").addEventListener("click", function () {
+                startQuiz(currentQuizMode);
+            });
+            document.getElementById("btn-summary-progress").addEventListener("click", function () {
+                switchTab("progreso");
+            });
+
+            // ---------------------------------------------------------
+            // FLASHCARDS 3D
+            // ---------------------------------------------------------
+            let fcIdx = 0;
+            let fcFlipped = false;
+
+            function renderFlashcard() {
+                const card = FLASHCARDS[fcIdx];
+                const inner = document.getElementById("flashcard-inner");
+                if (fcFlipped) inner.classList.add("rotate-y-180");
+                else inner.classList.remove("rotate-y-180");
+
+                document.getElementById("fc-index-label").textContent = "Tarjeta " + (fcIdx + 1) + " de " + FLASHCARDS.length;
+                document.getElementById("fc-module-label").textContent = "Módulo " + card.module;
+                document.getElementById("fc-front-text").textContent = card.front;
+                document.getElementById("fc-hint-text").textContent = "Pista: " + card.hint;
+                document.getElementById("fc-back-text").textContent = card.back;
+                document.getElementById("fc-mastered-badge").textContent = String((state.fcMastered || []).length);
+                document.getElementById("fc-review-badge").textContent = String((state.fcReview || []).length);
+            }
+
+            document.getElementById("flashcard-click-area").addEventListener("click", function () {
+                fcFlipped = !fcFlipped;
+                renderFlashcard();
+            });
+            document.getElementById("btn-fc-next").addEventListener("click", function () {
+                fcFlipped = false;
+                fcIdx = (fcIdx + 1) % FLASHCARDS.length;
+                renderFlashcard();
+            });
+            document.getElementById("btn-fc-prev").addEventListener("click", function () {
+                fcFlipped = false;
+                fcIdx = (fcIdx - 1 + FLASHCARDS.length) % FLASHCARDS.length;
+                renderFlashcard();
+            });
+            document.getElementById("btn-fc-master").addEventListener("click", function () {
+                const id = FLASHCARDS[fcIdx].id;
+                if (!state.fcMastered.includes(id)) state.fcMastered.push(id);
+                state.fcReview = state.fcReview.filter(function (x) { return x !== id; });
+                saveState();
+                showToast("¡Tarjeta marcada como aprendida!", "emerald");
+                fcFlipped = false;
+                fcIdx = (fcIdx + 1) % FLASHCARDS.length;
+                renderFlashcard();
+            });
+            document.getElementById("btn-fc-review").addEventListener("click", function () {
+                const id = FLASHCARDS[fcIdx].id;
+                if (!state.fcReview.includes(id)) state.fcReview.push(id);
+                state.fcMastered = state.fcMastered.filter(function (x) { return x !== id; });
+                saveState();
+                showToast("Guardada para repasar después.", "amber");
+                fcFlipped = false;
+                fcIdx = (fcIdx + 1) % FLASHCARDS.length;
+                renderFlashcard();
+            });
+
+            // ---------------------------------------------------------
+            // MI PROGRESO & BITÁCORA MIÉRCOLES
+            // ---------------------------------------------------------
+            function renderProgressTab() {
+                const todaySec = state.dailySeconds[getDateStr()] || 0;
+                const totalSec = Object.values(state.dailySeconds).reduce(function (a, b) { return a + b; }, 0);
+                const acc = state.totalAnswered > 0 ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
+
+                document.getElementById("kpi-today-min").textContent = Math.floor(todaySec / 60) + " min";
+                document.getElementById("kpi-total-min").textContent = Math.floor(totalSec / 60) + " min";
+                document.getElementById("kpi-streak").textContent = (state.streak || 0) + " días";
+                document.getElementById("kpi-accuracy").textContent = acc + "%";
+                document.getElementById("kpi-flashcards").textContent = (state.fcMastered || []).length + "/" + FLASHCARDS.length;
+
+                document.getElementById("progress-modules-bars").innerHTML = MODULES.map(function (mod) {
+                    const st = state.moduleStats[mod.id] || { c: 0, t: 0 };
+                    const pct = st.t > 0 ? Math.round((st.c / st.t) * 100) : 0;
+                    return (
+                        '<div class="space-y-1.5">' +
+                            '<div class="flex justify-between text-xs sm:text-sm">' +
+                                '<span class="font-bold text-slate-800">' + mod.title + '</span>' +
+                                '<span class="font-semibold text-slate-500">' + (st.t > 0 ? pct + '% (' + st.c + '/' + st.t + ')' : 'Sin datos aún') + '</span>' +
+                            '</div>' +
+                            '<div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">' +
+                                '<div class="h-full ' + mod.barColor + ' rounded-full transition-all duration-500" style="width: ' + pct + '%"></div>' +
+                            '</div>' +
+                        '</div>'
+                    );
+                }).join("");
+
+                const weakQs = QUESTIONS.filter(function (q) { return (state.wrongIds || []).includes(q.id); });
+                const retryBtn = document.getElementById("btn-retry-weak");
+                const weakContainer = document.getElementById("weak-questions-container");
+                retryBtn.disabled = weakQs.length === 0;
+
+                if (weakQs.length === 0) {
+                    weakContainer.innerHTML = '<div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-medium">¡Genial! No tienes preguntas pendientes por reforzar.</div>';
+                } else {
+                    weakContainer.innerHTML = weakQs.map(function (q) {
+                        return (
+                            '<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm">' +
+                                '<span class="inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-rose-100 text-rose-700 mb-1">Módulo ' + q.module + '</span>' +
+                                '<p class="font-semibold text-slate-800">' + q.question + '</p>' +
+                            '</div>'
+                        );
+                    }).join("");
+                }
+
+                renderWedChecklist();
+            }
+
+            function renderWedChecklist() {
+                document.getElementById("wed-completed-count").textContent = String(state.wedSessions || 0);
+                const container = document.getElementById("wednesday-checklist-container");
+                container.innerHTML = WED_EXERCISES.map(function (item) {
+                    const checked = (state.wedChecked || []).includes(item.id);
+                    return (
+                        '<button data-wed-id="' + item.id + '" class="wed-item-btn w-full text-left flex items-start gap-3 p-3.5 rounded-2xl border transition ' + (checked ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200 hover:border-amber-300') + '">' +
+                            '<div class="w-5 h-5 rounded-md mt-0.5 flex items-center justify-center border ' + (checked ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white border-slate-300') + '">' +
+                                (checked ? '<i class="fa-solid fa-check text-[10px]"></i>' : '') +
+                            '</div>' +
+                            '<div>' +
+                                '<span class="block text-sm font-bold ' + (checked ? 'text-emerald-800 line-through' : 'text-slate-900') + '">' + item.title + '</span>' +
+                                '<span class="block text-xs text-slate-500 mt-0.5">' + item.desc + '</span>' +
+                            '</div>' +
+                        '</button>'
+                    );
+                }).join("");
+
+                container.querySelectorAll(".wed-item-btn").forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        const id = btn.dataset.wedId;
+                        const idx = state.wedChecked.indexOf(id);
+                        if (idx >= 0) state.wedChecked.splice(idx, 1);
+                        else state.wedChecked.push(id);
+                        saveState();
+                        renderWedChecklist();
+                    });
+                });
+            }
+
+            document.getElementById("btn-retry-weak").addEventListener("click", function () {
+                if ((state.wrongIds || []).length > 0) {
+                    startQuiz("errores");
+                    switchTab("practicar");
+                }
+            });
+            document.getElementById("btn-reset-wed-checklist").addEventListener("click", function () {
+                state.wedChecked = [];
+                saveState();
+                renderWedChecklist();
+                showToast("Checklist de miércoles reiniciado.", "blue");
+            });
+            document.getElementById("btn-complete-wed-session").addEventListener("click", function () {
+                state.wedSessions = (state.wedSessions || 0) + 1;
+                state.wedChecked = WED_EXERCISES.map(function (i) { return i.id; });
+                saveState();
+                renderWedChecklist();
+                showToast("🚗 ¡Práctica de miércoles registrada!", "emerald");
+            });
+            document.getElementById("btn-reset-all-progress").addEventListener("click", function () {
+                state.dailySeconds = {};
+                state.streak = 0;
+                state.lastGoalDate = null;
+                state.level = 1;
+                state.totalAnswered = 0;
+                state.totalCorrect = 0;
+                state.moduleStats = { 1: { c: 0, t: 0 }, 2: { c: 0, t: 0 }, 3: { c: 0, t: 0 }, 4: { c: 0, t: 0 } };
+                state.wrongIds = [];
+                state.fcMastered = [];
+                state.fcReview = [];
+                state.wedChecked = [];
+                state.wedSessions = 0;
+                saveState();
+                updateTimerUI();
+                renderWeeklyStreak();
+                renderDashboardModules();
+                renderProgressTab();
+                showToast("Datos reiniciados.", "amber");
+            });
+
+            // ---------------------------------------------------------
+            // ALARMAS & DESCARGA DE ARCHIVOS .ICS
+            // ---------------------------------------------------------
+            function syncAlarmsUI() {
+                document.getElementById("chk-alarm-daily").checked = Boolean(state.alarms.dailyEnabled);
+                document.getElementById("input-alarm-daily").value = state.alarms.dailyTime || "20:00";
+                document.getElementById("chk-alarm-wed").checked = Boolean(state.alarms.wedEnabled);
+                document.getElementById("input-alarm-wed").value = state.alarms.wedTime || "19:30";
+            }
+
+            function saveAlarmsFromUI() {
+                state.alarms.dailyEnabled = document.getElementById("chk-alarm-daily").checked;
+                state.alarms.dailyTime = document.getElementById("input-alarm-daily").value || "20:00";
+                state.alarms.wedEnabled = document.getElementById("chk-alarm-wed").checked;
+                state.alarms.wedTime = document.getElementById("input-alarm-wed").value || "19:30";
+                saveState();
+                showToast("Alarmas actualizadas.", "emerald");
+            }
+
+            ["chk-alarm-daily", "input-alarm-daily", "chk-alarm-wed", "input-alarm-wed"].forEach(function (id) {
+                document.getElementById(id).addEventListener("change", saveAlarmsFromUI);
+            });
+
+            document.getElementById("btn-test-sound").addEventListener("click", playAlarmTone);
+            document.getElementById("btn-request-notif").addEventListener("click", function () {
+                if (!("Notification" in window)) {
+                    showToast("Tu navegador no soporta notificaciones.", "amber");
+                    return;
+                }
+                Notification.requestPermission().then(function (perm) {
+                    if (perm === "granted") {
+                        showToast("✅ Notificaciones activadas.", "emerald");
+                    } else {
+                        showToast("Permiso de notificaciones no concedido.", "amber");
+                    }
+                });
+            });
+
+            function downloadICS(filename, summary, description, rrule, timeStr, targetWednesday) {
+                const parts = (timeStr || "19:30").split(":");
+                const hh = Number(parts[0]) || 19;
+                const mm = Number(parts[1]) || 30;
+                const endH = String((hh + 1) % 24).padStart(2, "0");
+                const startH = String(hh).padStart(2, "0");
+                const startM = String(mm).padStart(2, "0");
+
+                const now = new Date();
+                if (targetWednesday) {
+                    const diff = (3 - now.getDay() + 7) % 7;
+                    now.setDate(now.getDate() + diff);
+                }
+                const y = now.getFullYear();
+                const mo = String(now.getMonth() + 1).padStart(2, "0");
+                const d = String(now.getDate()).padStart(2, "0");
+
+                const lines = [
+                    "BEGIN:VCALENDAR",
+                    "VERSION:2.0",
+                    "PRODID:-//Ruta B Nexteo Chile//CL",
+                    "BEGIN:VEVENT",
+                    "DTSTART:" + y + mo + d + "T" + startH + startM + "00",
+                    "DTEND:" + y + mo + d + "T" + endH + startM + "00",
+                    "RRULE:" + rrule,
+                    "SUMMARY:" + summary,
+                    "DESCRIPTION:" + description,
+                    "BEGIN:VALARM",
+                    "TRIGGER:PT0M",
+                    "ACTION:DISPLAY",
+                    "DESCRIPTION:" + summary,
+                    "END:VALARM",
+                    "END:VEVENT",
+                    "END:VCALENDAR"
+                ].join("\r\n");
+
+                const blob = new Blob([lines], { type: "text/calendar;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast("📅 Archivo de calendario descargado (.ics).", "emerald");
+            }
+
+            function triggerWedICS() {
+                downloadICS(
+                    "ruta_b_practica_miercoles.ics",
+                    "Ruta B · Práctica de Manejo (Miércoles)",
+                    "Ejercicios prácticos tarde-noche: estacionamiento, pendiente, espejos, señalización y ciclistas.",
+                    "FREQ=WEEKLY;BYDAY=WE",
+                    state.alarms.wedTime || "19:30",
+                    true
+                );
+            }
+
+            document.getElementById("btn-download-wed-ics-hero").addEventListener("click", triggerWedICS);
+            document.getElementById("btn-download-wed-ics-tab").addEventListener("click", triggerWedICS);
+            document.getElementById("btn-download-daily-ics").addEventListener("click", function () {
+                downloadICS(
+                    "ruta_b_estudio_diario_10min.ics",
+                    "Ruta B · Estudio Diario Nexteo (10 min)",
+                    "Completa tus 10 minutos diarios de estudio y mantén tu racha.",
+                    "FREQ=DAILY",
+                    state.alarms.dailyTime || "20:00",
+                    false
+                );
+            });
+
+            // ---------------------------------------------------------
+            // INICIALIZACIÓN
+            // ---------------------------------------------------------
+            loadState();
+            updateTimerUI();
+            renderWeeklyStreak();
+            renderDashboardModules();
+            renderFlashcard();
+            syncAlarmsUI();
+            startQuiz(1);
+        });
+    </script>
+</body>
+</html>
